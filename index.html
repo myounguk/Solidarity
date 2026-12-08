@@ -46,11 +46,15 @@
             <span class="text-[10px] bg-blue-800 text-blue-200 px-1.5 py-0.5 rounded font-normal">공동체</span>
           </h1>
           <p id="syncStatus" class="text-[11px] text-blue-200 flex items-center gap-1">
-            <span class="w-2 h-2 rounded-full bg-amber-400 inline-block animate-pulse"></span> 로컬 미리보기 모드
+            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span> 연결 확인 중...
           </p>
         </div>
       </div>
       <div class="flex items-center gap-2">
+        <!-- 카톡 공지 생성 모달 호출 버튼 -->
+        <button onclick="openKakaoNoticeHub()" class="text-xs bg-amber-400 hover:bg-amber-300 text-amber-950 px-3 py-1.5 rounded-xl font-bold transition shadow-sm active:scale-95 flex items-center gap-1">
+          <i class="fa-solid fa-comment-dots text-amber-900"></i>카톡공지
+        </button>
         <button id="adminBtn" onclick="openAdminModal()" class="text-xs bg-blue-800 hover:bg-blue-700 border border-blue-600 px-3 py-1.5 rounded-xl font-medium transition shadow-sm active:scale-95">
           <i class="fa-solid fa-lock mr-1"></i>관리자
         </button>
@@ -76,7 +80,7 @@
       </span>
       <div class="flex items-center gap-1.5">
         <button onclick="seedInitialData()" class="bg-amber-600 text-white px-2 py-1 rounded-lg font-semibold hover:bg-amber-700">
-          초기정산데이터 복구
+          초기데이터 복구
         </button>
         <button onclick="adminLogout()" class="bg-slate-600 text-white px-2 py-1 rounded-lg hover:bg-slate-700">
           로그아웃
@@ -157,7 +161,7 @@
       <div class="flex justify-between items-center px-1">
         <div>
           <h2 class="font-bold text-lg text-slate-900">행사 및 모임 일정</h2>
-          <p class="text-xs text-slate-500">정기모임, 송년회, 후원 행사에 투표해주세요</p>
+          <p class="text-xs text-slate-500">참석 투표 및 단톡방 일정 공유</p>
         </div>
         <button onclick="openEventModal()" class="admin-only hidden bg-blue-700 hover:bg-blue-800 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm active:scale-95 transition">
           <i class="fa-solid fa-plus mr-1"></i>일정 등록
@@ -174,6 +178,9 @@
           <p class="text-xs text-slate-500">모든 회비 및 후원금 내역이 실시간 공개됩니다</p>
         </div>
         <div class="flex gap-1.5">
+          <button onclick="openKakaoNoticeModal('FINANCE')" class="bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 text-xs px-3 py-2 rounded-xl font-bold transition">
+            <i class="fa-solid fa-comment-dollar mr-1"></i>결산공지
+          </button>
           <button onclick="exportLedgerCSV()" class="bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-700 text-xs px-3 py-2 rounded-xl font-semibold transition">
             <i class="fa-solid fa-file-excel mr-1 text-emerald-600"></i>엑셀
           </button>
@@ -201,9 +208,14 @@
           <h2 class="font-bold text-lg text-slate-900">가치연대 회원 명부</h2>
           <p id="memberSummaryText" class="text-xs text-slate-500">총 0명</p>
         </div>
-        <button onclick="openMemberModal()" class="admin-only hidden bg-blue-700 hover:bg-blue-800 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm active:scale-95 transition">
-          <i class="fa-solid fa-user-plus mr-1"></i>회원 등록
-        </button>
+        <div class="flex gap-1.5">
+          <button onclick="openKakaoNoticeModal('DUES')" class="bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 text-xs px-3 py-2 rounded-xl font-bold transition">
+            <i class="fa-solid fa-paper-plane mr-1"></i>회비독려공지
+          </button>
+          <button onclick="openMemberModal()" class="admin-only hidden bg-blue-700 hover:bg-blue-800 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm active:scale-95 transition">
+            <i class="fa-solid fa-user-plus mr-1"></i>회원 등록
+          </button>
+        </div>
       </div>
 
       <!-- 검색창 및 완납 필터 -->
@@ -223,7 +235,48 @@
     </section>
   </main>
 
-  <!-- ==================== 모달 창 모음 ==================== -->
+  <!-- ==================== 카카오톡 공지 생성 모달 ==================== -->
+  <div id="kakaoNoticeModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center text-base font-black">
+            <i class="fa-solid fa-comment"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base text-slate-900">카카오톡 단톡방 공지 생성기</h3>
+            <p class="text-[11px] text-slate-400">버튼을 누르면 복사되어 단톡방에 바로 붙여넣을 수 있습니다.</p>
+          </div>
+        </div>
+        <button onclick="closeModal('kakaoNoticeModal')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- 공지 유형 선택 탭 -->
+      <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-2xl text-xs font-bold text-slate-600">
+        <button onclick="switchNoticeType('EVENT')" id="knTab-EVENT" class="py-2 rounded-xl bg-white text-slate-900 shadow-sm transition">행사·참석</button>
+        <button onclick="switchNoticeType('DUES')" id="knTab-DUES" class="py-2 rounded-xl transition">연회비 안내</button>
+        <button onclick="switchNoticeType('FINANCE')" id="knTab-FINANCE" class="py-2 rounded-xl transition">재정 결산</button>
+      </div>
+
+      <!-- 카카오톡 말풍선 미리보기 박스 -->
+      <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 relative">
+        <span class="text-[10px] font-bold text-amber-800 bg-amber-200/60 px-2 py-0.5 rounded-md absolute top-2.5 right-2.5">
+          <i class="fa-solid fa-eye mr-1"></i>미리보기
+        </span>
+        <pre id="kakaoPreviewText" class="text-xs text-slate-800 font-sans whitespace-pre-wrap leading-relaxed max-h-56 overflow-y-auto no-scrollbar pt-2"></pre>
+      </div>
+
+      <!-- 복사 실행 버튼 -->
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeModal('kakaoNoticeModal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold">닫기</button>
+        <button onclick="copyKakaoNoticeText()" class="flex-2 py-2.5 px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-xs shadow-md transition active:scale-95 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-copy"></i>카톡 공지글 복사하기
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- 관리자 로그인 모달 -->
   <div id="adminModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
@@ -236,8 +289,8 @@
         <p class="text-xs text-slate-500 mt-1">장부 작성, 회원 관리 권한을 획득합니다.</p>
       </div>
       <div class="space-y-2">
-        <input id="adminEmail" type="email" placeholder="관리자 이메일 (미리보기 모드는 불필요)" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
-        <input id="adminPass" type="password" placeholder="비밀번호 (미리보기 기본: 1234)" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+        <input id="adminEmail" type="email" placeholder="관리자 이메일" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+        <input id="adminPass" type="password" placeholder="비밀번호" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
       </div>
       <div class="flex gap-2 pt-2">
         <button onclick="closeModal('adminModal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50">닫기</button>
@@ -333,8 +386,7 @@
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     // =========================================================================
-    // Firebase 콘솔에서 발급받은 설정값을 넣으시면 즉시 실시간 동기화로 전환됩니다.
-    // 비워둘 경우 스마트폰/브라우저 내 로컬 저장소(localStorage)로 자동 작동합니다.
+    // 본인의 Firebase 설정값 (비어두면 로컬 테스트 모드로 동작)
     // =========================================================================
     const firebaseConfig = {
   apiKey: "AIzaSyB9bd1C_S2WozAD_6Oz8fPOWUztu7jONdU",
@@ -353,6 +405,8 @@
     let currentLedgerFilter = 'ALL';
     let currentMemberPaidFilter = 'ALL';
     let activeRsvpEventId = null;
+    let currentNoticeType = 'EVENT';
+    let specificNoticeEventId = null;
 
     let state = {
       events: [],
@@ -360,7 +414,7 @@
       members: []
     };
 
-    // 정산서 원본 데이터 16건 일괄 세팅
+    // 정산서 원본 데이터 16건
     const INITIAL_LEDGER = [
       { date: "2026-12-07", type: "IN", category: "연회비", name: "김주리", amount: 120000, memo: "스마트당행 (이명욱 계좌 입금)" },
       { date: "2025-10-04", type: "OUT", category: "후원지출", name: "성기영 (서귀산과고 후원)", amount: 200000, memo: "S-새마을 출금" },
@@ -403,7 +457,7 @@
       const app = initializeApp(firebaseConfig);
       db = getFirestore(app);
       auth = getAuth(app);
-      document.getElementById("syncStatus").innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> 실시간 클라우드 동기화 중`;
+      document.getElementById("syncStatus").innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span> 실시간 클라우드 동기화 중`;
 
       onAuthStateChanged(auth, (user) => {
         setAdminState(Boolean(user));
@@ -422,7 +476,6 @@
         renderAll();
       });
     } else {
-      // 로컬 스토리지 모드
       const saved = localStorage.getItem("gachi_app_v2");
       if (saved) {
         state = JSON.parse(saved);
@@ -453,7 +506,6 @@
       }
     }
 
-    // 토스트 팝업 함수
     window.showToast = (msg, icon = "fa-circle-check") => {
       const toast = document.getElementById("toast");
       document.getElementById("toastMsg").innerText = msg;
@@ -464,7 +516,6 @@
       }, 2300);
     };
 
-    // 계좌번호 복사 기능
     window.copyAccount = () => {
       const acc = document.getElementById("accountNumber").innerText;
       navigator.clipboard.writeText(acc).then(() => {
@@ -492,6 +543,103 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
+    // ==========================================
+    // 💡 카카오톡 공지 텍스트 자동 생성 엔진
+    // ==========================================
+    window.openKakaoNoticeHub = () => {
+      specificNoticeEventId = null;
+      openKakaoNoticeModal('EVENT');
+    };
+
+    window.openKakaoEventNotice = (eventId) => {
+      specificNoticeEventId = eventId;
+      openKakaoNoticeModal('EVENT');
+    };
+
+    window.openKakaoNoticeModal = (type) => {
+      currentNoticeType = type;
+      switchNoticeType(type);
+      document.getElementById("kakaoNoticeModal").classList.replace("hidden", "flex");
+    };
+
+    window.switchNoticeType = (type) => {
+      currentNoticeType = type;
+      ["EVENT", "DUES", "FINANCE"].forEach(t => {
+        const btn = document.getElementById("knTab-" + t);
+        if (t === type) {
+          btn.className = "py-2 rounded-xl bg-white text-slate-900 shadow-sm transition font-bold";
+        } else {
+          btn.className = "py-2 rounded-xl transition font-medium text-slate-500";
+        }
+      });
+
+      const appUrl = window.location.href.split('#')[0];
+      const acc = document.getElementById("accountNumber").innerText;
+      const fmt = (n) => Number(n || 0).toLocaleString("ko-KR") + "원";
+      let text = "";
+
+      if (type === 'EVENT') {
+        const activeEvents = state.events.filter(e => e.status !== "CANCELLED");
+        let targetEvent = specificNoticeEventId 
+          ? state.events.find(e => e.id === specificNoticeEventId) 
+          : activeEvents[0];
+
+        if (!targetEvent) {
+          text = `📢 [가치연대 행사 안내]\n\n현재 예정된 공식 모임 일정이 없습니다.\n일정이 확정되는 대로 다시 공지하겠습니다.\n\n👉 가치연대 앱 바로가기:\n${appUrl}`;
+        } else {
+          const attendees = targetEvent.attendees || [];
+          text = `📢 [가치연대 행사 안내 및 참석 투표]\n\n` +
+                 `🔹 행사명: ${targetEvent.title}\n` +
+                 `🗓️ 일시: ${targetEvent.date} ${targetEvent.time || ''}\n` +
+                 `📍 장소: ${targetEvent.location || '장소 추후 공지'}\n` +
+                 (targetEvent.desc ? `📝 안내: ${targetEvent.desc}\n` : '') +
+                 `\n👥 현재 참석 인원 (${attendees.length}명):\n` +
+                 (attendees.length ? `${attendees.join(', ')}\n` : `아직 참석자가 없습니다. 첫 번째로 투표해 주세요!\n`) +
+                 `\n👇 아래 링크를 눌러 실시간 참석 투표해 주세요!\n${appUrl}`;
+        }
+      } else if (type === 'DUES') {
+        const paidCount = state.members.filter(m => m.paid).length;
+        const totalCount = state.members.length;
+        const rate = Math.round((paidCount / (totalCount || 1)) * 100);
+
+        text = `💌 [가치연대 연회비 납부 안내]\n\n` +
+               `가치연대 회원 여러분 안녕하십니까.\n` +
+               `회원 여러분의 소중한 연회비는 가치연대 공동체 발전 및 지역 청소년 후원 사업에 전액 투명하게 사용됩니다.\n\n` +
+               `💰 연회비: 120,000원 (연 1회)\n` +
+               `🏦 입금계좌: ${acc}\n` +
+               `📊 현재 납부 현황: 총 ${totalCount}명 중 ${paidCount}명 완납 (${rate}%)\n\n` +
+               `👇 실시간 회비/찬조금 투명 장부 확인하기:\n${appUrl}`;
+      } else if (type === 'FINANCE') {
+        let income = 0, expense = 0;
+        state.ledger.forEach(l => {
+          if (l.type === "IN") income += Number(l.amount);
+          else expense += Number(l.amount);
+        });
+        const balance = income - expense;
+
+        text = `📊 [가치연대 투명 재정 결산 보고]\n\n` +
+               `가치연대의 모든 회비·찬조·후원금 수입 및 지출 내역을 투명하게 공개합니다.\n\n` +
+               `💵 현재 모임통장 총 잔액: ${fmt(balance)}\n` +
+               `🔺 총 수입 (회비/찬조): +${fmt(income)}\n` +
+               `🔻 총 지출 (후원/행사): -${fmt(expense)}\n\n` +
+               `🏦 모임 계좌: ${acc}\n\n` +
+               `👇 1원 단위 상세 입출금 장부 열람하기:\n${appUrl}`;
+      }
+
+      document.getElementById("kakaoPreviewText").textContent = text;
+    };
+
+    window.copyKakaoNoticeText = () => {
+      const text = document.getElementById("kakaoPreviewText").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("카톡 공지글이 복사되었습니다! 단톡방에 붙여넣기하세요.", "fa-comment-dots");
+        closeModal("kakaoNoticeModal");
+      }).catch(() => {
+        prompt("아래 텍스트를 전체 복사하세요:", text);
+      });
+    };
+
+    // 모달 관리
     window.openAdminModal = () => {
       if (isAdmin) {
         if (confirm("관리자 모드를 로그아웃 하시겠습니까?")) adminLogout();
@@ -734,7 +882,7 @@
       renderMembers();
     };
 
-    // 렌더링 엔진
+    // 전체 렌더링 엔진
     function renderAll() {
       const fmt = (n) => Number(n || 0).toLocaleString("ko-KR") + "원";
       
@@ -760,6 +908,11 @@
           </div>
           <p class="font-bold text-slate-900">${nextEv.title}</p>
           <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-location-dot mr-1 text-slate-400"></i>${nextEv.location || '장소 협의'}</p>
+          <div class="mt-3 pt-2.5 border-t border-blue-100/70 flex justify-end">
+            <button onclick="openKakaoEventNotice('${nextEv.id}')" class="text-xs font-bold text-amber-900 bg-amber-300 hover:bg-amber-400 px-3 py-1.5 rounded-xl flex items-center gap-1 active:scale-95 transition">
+              <i class="fa-solid fa-comment-dots"></i>이 일정 카톡 공지 복사
+            </button>
+          </div>
         </div>
       ` : `<p class="text-xs text-slate-400 py-3 text-center">예정된 일정이 없습니다.</p>`;
 
@@ -793,9 +946,14 @@
                 ${cancelled && ev.cancelReason ? `<p class="text-xs text-rose-600 font-semibold mt-2">취소사유: ${ev.cancelReason}</p>` : ''}
               </div>
               ${!cancelled ? `
-                <button onclick="openRsvpModal('${ev.id}')" class="shrink-0 bg-blue-50 hover:bg-blue-100 active:scale-95 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-2 rounded-xl transition">
-                  <i class="fa-solid fa-hand mr-1"></i>참석투표
-                </button>
+                <div class="flex flex-col gap-1.5 shrink-0">
+                  <button onclick="openRsvpModal('${ev.id}')" class="bg-blue-50 hover:bg-blue-100 active:scale-95 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-1.5 rounded-xl transition">
+                    <i class="fa-solid fa-hand mr-1"></i>투표
+                  </button>
+                  <button onclick="openKakaoEventNotice('${ev.id}')" class="bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 border border-amber-200 text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-comment-dots text-amber-800"></i>카톡
+                  </button>
+                </div>
               ` : ''}
             </div>
 
