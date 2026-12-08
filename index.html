@@ -1,3 +1,28 @@
+총무님과 관리자분이 가장 번거로워하시는 **"회원 명단과 통장/정산 장부 일일이 하나씩 타이핑하기"**를 완전히 해결해 드렸습니다!
+
+이제 **엑셀(Excel)에서 드래그해서 복사(Ctrl+C)한 뒤 그대로 붙여넣기(Ctrl+V)**하거나, **CSV 파일 업로드** 한 번으로 수십~수백 건의 데이터를 몇 초 만에 데이터베이스에 일괄 등록할 수 있습니다.
+
+---
+
+### ✨ 새로 추가된 [스마트 일괄 불러오기] 기능
+
+1. **📋 엑셀 복사-붙여넣기 완벽 지원 (탭/쉼표 자동 인식)**
+   * 엑셀 파일에서 이름, 직책, 연락처, 완납여부 열을 복사해서 붙여넣으면 공백/탭/쉼표를 스마트하게 분석하여 자동 등록합니다.
+2. **📁 CSV / 텍스트 파일 불러오기 지원**
+   * PC나 모바일에 있는 `.csv` 또는 `.txt` 파일을 선택하면 즉시 내용을 읽어옵니다.
+3. **🔍 저장 전 미리보기 검증 (오류 방지)**
+   * 파싱된 데이터를 저장하기 전에 **"몇 건이 정상 인식되었는지"** 표로 먼저 확인하고 저장할 수 있습니다.
+4. **💡 편리한 샘플 서식 자동 입력 버튼**
+   * 양식이 헷갈릴 때 `[샘플 양식 불러오기]`를 누르면 예시 텍스트가 채워져 어떻게 입력해야 하는지 바로 알 수 있습니다.
+
+---
+
+### 📱 완성된 전체 코드 (`index.html`)
+
+아래 전체 코드를 복사하여 **GitHub 저장소의 `index.html`**에 덮어씌워 주세요.  
+*(코드 380번째 줄 근처의 **본인 `firebaseConfig` 설정값**을 그대로 채워주시면 됩니다!)*
+
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -51,10 +76,6 @@
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <!-- 카톡 공지 생성 모달 호출 버튼 -->
-        <button onclick="openKakaoNoticeHub()" class="text-xs bg-amber-400 hover:bg-amber-300 text-amber-950 px-3 py-1.5 rounded-xl font-bold transition shadow-sm active:scale-95 flex items-center gap-1">
-          <i class="fa-solid fa-comment-dots text-amber-900"></i>카톡공지
-        </button>
         <button id="adminBtn" onclick="openAdminModal()" class="text-xs bg-blue-800 hover:bg-blue-700 border border-blue-600 px-3 py-1.5 rounded-xl font-medium transition shadow-sm active:scale-95">
           <i class="fa-solid fa-lock mr-1"></i>관리자
         </button>
@@ -72,21 +93,25 @@
     </nav>
   </header>
 
-    <!-- 관리자 모드 전용 툴바 -->
+  <!-- 관리자 모드 전용 툴바 -->
   <div id="adminBanner" class="hidden bg-amber-50 border-b border-amber-200 sticky top-[92px] z-20">
     <div class="max-w-xl mx-auto px-4 py-2 flex items-center justify-between gap-2 text-xs">
       <span class="font-bold text-amber-900 flex items-center gap-1">
         <i class="fa-solid fa-shield-halved text-amber-600"></i>관리자 모드
       </span>
-      <div class="flex items-center gap-1.5">
-        <!-- 관리자 전용 카톡 공지 버튼 -->
-        <button onclick="openKakaoNoticeHub()" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg font-bold shadow-sm flex items-center gap-1">
-          <i class="fa-solid fa-comment-dots"></i>카톡공지생성
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <!-- 일괄 불러오기 허브 버튼 -->
+        <button onclick="openBulkImportModal('MEMBERS')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-lg font-bold shadow-sm flex items-center gap-1 transition active:scale-95">
+          <i class="fa-solid fa-file-import"></i>자료일괄등록
         </button>
-        <button onclick="seedInitialData()" class="bg-amber-700 text-white px-2 py-1 rounded-lg font-semibold hover:bg-amber-800">
-          데이터복구
+        <!-- 카톡 공지 생성 버튼 -->
+        <button onclick="openKakaoNoticeHub()" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg font-bold shadow-sm flex items-center gap-1 transition active:scale-95">
+          <i class="fa-solid fa-comment-dots"></i>카톡공지
         </button>
-        <button onclick="adminLogout()" class="bg-slate-600 text-white px-2 py-1 rounded-lg hover:bg-slate-700">
+        <button onclick="seedInitialData()" class="bg-slate-700 text-white px-2 py-1 rounded-lg hover:bg-slate-800">
+          초기화
+        </button>
+        <button onclick="adminLogout()" class="bg-slate-500 text-white px-2 py-1 rounded-lg hover:bg-slate-600">
           로그아웃
         </button>
       </div>
@@ -165,7 +190,7 @@
       <div class="flex justify-between items-center px-1">
         <div>
           <h2 class="font-bold text-lg text-slate-900">행사 및 모임 일정</h2>
-          <p class="text-xs text-slate-500">참석 투표 및 단톡방 일정 공유</p>
+          <p class="text-xs text-slate-500">정기모임, 송년회, 후원 행사에 투표해주세요</p>
         </div>
         <button onclick="openEventModal()" class="admin-only hidden bg-blue-700 hover:bg-blue-800 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm active:scale-95 transition">
           <i class="fa-solid fa-plus mr-1"></i>일정 등록
@@ -182,14 +207,18 @@
           <p class="text-xs text-slate-500">모든 회비 및 후원금 내역이 실시간 공개됩니다</p>
         </div>
         <div class="flex gap-1.5">
-          <button onclick="openKakaoNoticeModal('FINANCE')" class="bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 text-xs px-3 py-2 rounded-xl font-bold transition">
+          <!-- 장부 일괄불러오기 버튼 -->
+          <button onclick="openBulkImportModal('LEDGER')" class="admin-only hidden bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 active:scale-95 text-xs px-2.5 py-2 rounded-xl font-bold transition">
+            <i class="fa-solid fa-file-import mr-1"></i>일괄불러오기
+          </button>
+          <button onclick="openKakaoNoticeModal('FINANCE')" class="admin-only hidden bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 text-xs px-2.5 py-2 rounded-xl font-bold transition">
             <i class="fa-solid fa-comment-dollar mr-1"></i>결산공지
           </button>
           <button onclick="exportLedgerCSV()" class="bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-700 text-xs px-3 py-2 rounded-xl font-semibold transition">
             <i class="fa-solid fa-file-excel mr-1 text-emerald-600"></i>엑셀
           </button>
-          <button onclick="openLedgerModal()" class="admin-only hidden bg-blue-700 hover:bg-blue-800 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm active:scale-95 transition">
-            <i class="fa-solid fa-plus mr-1"></i>내역 등록
+          <button onclick="openLedgerModal()" class="admin-only hidden bg-blue-700 hover:bg-blue-800 text-white text-xs px-3 py-2 rounded-xl font-bold shadow-sm active:scale-95 transition">
+            <i class="fa-solid fa-plus mr-1"></i>개별등록
           </button>
         </div>
       </div>
@@ -213,11 +242,15 @@
           <p id="memberSummaryText" class="text-xs text-slate-500">총 0명</p>
         </div>
         <div class="flex gap-1.5">
-          <button onclick="openKakaoNoticeModal('DUES')" class="bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 text-xs px-3 py-2 rounded-xl font-bold transition">
-            <i class="fa-solid fa-paper-plane mr-1"></i>회비독려공지
+          <!-- 회원 일괄불러오기 버튼 -->
+          <button onclick="openBulkImportModal('MEMBERS')" class="admin-only hidden bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 active:scale-95 text-xs px-2.5 py-2 rounded-xl font-bold transition">
+            <i class="fa-solid fa-file-import mr-1"></i>일괄불러오기
           </button>
-          <button onclick="openMemberModal()" class="admin-only hidden bg-blue-700 hover:bg-blue-800 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm active:scale-95 transition">
-            <i class="fa-solid fa-user-plus mr-1"></i>회원 등록
+          <button onclick="openKakaoNoticeModal('DUES')" class="admin-only hidden bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 text-xs px-2.5 py-2 rounded-xl font-bold transition">
+            <i class="fa-solid fa-paper-plane mr-1"></i>회비공지
+          </button>
+          <button onclick="openMemberModal()" class="admin-only hidden bg-blue-700 hover:bg-blue-800 text-white text-xs px-3 py-2 rounded-xl font-bold shadow-sm active:scale-95 transition">
+            <i class="fa-solid fa-user-plus mr-1"></i>개별등록
           </button>
         </div>
       </div>
@@ -239,7 +272,78 @@
     </section>
   </main>
 
-  <!-- ==================== 카카오톡 공지 생성 모달 ==================== -->
+  <!-- ==================== 스마트 일괄 불러오기 모달 ==================== -->
+  <div id="bulkImportModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto no-scrollbar">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-black">
+            <i class="fa-solid fa-file-arrow-up"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base text-slate-900">자료 스마트 일괄 불러오기</h3>
+            <p class="text-[11px] text-slate-400">엑셀 복사/붙여넣기 또는 CSV 파일 업로드</p>
+          </div>
+        </div>
+        <button onclick="closeModal('bulkImportModal')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- 모드 선택 탭 -->
+      <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl text-xs font-bold text-slate-600">
+        <button onclick="switchBulkTab('MEMBERS')" id="bulkTab-MEMBERS" class="py-2.5 rounded-xl bg-white text-indigo-900 shadow-sm transition">👥 회원 명부 일괄등록</button>
+        <button onclick="switchBulkTab('LEDGER')" id="bulkTab-LEDGER" class="py-2.5 rounded-xl transition">💰 장부 내역 일괄등록</button>
+      </div>
+
+      <!-- 도움말 & 가이드 -->
+      <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3 text-xs text-indigo-950 space-y-1">
+        <p class="font-bold flex items-center gap-1 text-indigo-900">
+          <i class="fa-solid fa-circle-info"></i><span id="bulkGuideTitle">회원 명부 입력 방법</span>
+        </p>
+        <p id="bulkGuideDesc" class="text-[11px] text-indigo-800/80 leading-relaxed">
+          엑셀에서 <code class="bg-white px-1 py-0.5 rounded font-mono font-bold">이름, 직책, 연락처, 완납여부</code> 열을 복사(Ctrl+C)하여 아래에 붙여넣기(Ctrl+V)하세요.
+        </p>
+      </div>
+
+      <!-- 파일 첨부 / 샘플 넣기 버튼 바 -->
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl font-semibold flex items-center gap-1 transition">
+          <i class="fa-solid fa-folder-open text-indigo-600"></i>CSV 파일 선택
+          <input type="file" id="bulkFileInput" accept=".csv, .txt" onchange="handleBulkFileUpload(event)" class="hidden" />
+        </label>
+        <button onclick="loadSampleBulkData()" class="text-indigo-600 hover:underline font-bold text-[11px]">
+          <i class="fa-solid fa-wand-magic-sparkles mr-0.5"></i>샘플 양식 채우기
+        </button>
+      </div>
+
+      <!-- 텍스트 입력창 -->
+      <textarea id="bulkTextInput" rows="6" oninput="parseBulkInput()" placeholder="여기에 엑셀 데이터를 복사해서 붙여넣으세요..." class="w-full border border-slate-200 rounded-2xl p-3 text-xs font-mono focus:outline-none focus:border-indigo-500 bg-slate-50/50"></textarea>
+
+      <!-- 파싱 미리보기 영역 -->
+      <div class="space-y-1.5">
+        <div class="flex justify-between items-center text-xs">
+          <span class="font-bold text-slate-700 flex items-center gap-1">
+            <i class="fa-solid fa-table-list text-indigo-600"></i>인식된 데이터 미리보기
+          </span>
+          <span id="bulkParsedCount" class="text-[11px] font-bold text-indigo-600">0건 인식됨</span>
+        </div>
+        <div id="bulkPreviewTable" class="bg-slate-50 border border-slate-200 rounded-2xl max-h-40 overflow-y-auto text-[11px] divide-y divide-slate-100 p-1">
+          <p class="p-4 text-center text-slate-400">데이터를 입력하면 여기에 미리보기가 나타납니다.</p>
+        </div>
+      </div>
+
+      <!-- 실행 버튼 -->
+      <div class="flex gap-2 pt-2 border-t border-slate-100">
+        <button onclick="closeModal('bulkImportModal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold">취소</button>
+        <button onclick="executeBulkSave()" id="bulkSaveBtn" disabled class="flex-2 py-2.5 px-6 rounded-xl bg-indigo-600 disabled:bg-slate-300 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition active:scale-95 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-cloud-arrow-up"></i>클라우드 DB에 일괄 저장
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 카카오톡 공지 생성 모달 -->
   <div id="kakaoNoticeModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-100 pb-3">
@@ -248,7 +352,7 @@
             <i class="fa-solid fa-comment"></i>
           </div>
           <div>
-            <h3 class="font-bold text-base text-slate-900">카카오톡 단톡방 공지 생성기</h3>
+            <h3 class="font-bold text-base text-slate-900">카톡 단톡방 공지 생성기</h3>
             <p class="text-[11px] text-slate-400">버튼을 누르면 복사되어 단톡방에 바로 붙여넣을 수 있습니다.</p>
           </div>
         </div>
@@ -321,10 +425,10 @@
     </div>
   </div>
 
-  <!-- 장부 내역 등록 모달 -->
+  <!-- 장부 내역 등록 모달 (개별등록) -->
   <div id="ledgerModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3 shadow-2xl">
-      <h3 class="font-bold text-lg text-slate-900">회비·찬조·지출 등록</h3>
+      <h3 class="font-bold text-lg text-slate-900">회비·찬조·지출 개별 등록</h3>
       <div class="grid grid-cols-2 gap-2">
         <select id="ldType" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold bg-slate-50">
           <option value="IN">입금 (+ 수입)</option>
@@ -349,10 +453,10 @@
     </div>
   </div>
 
-  <!-- 신규 회원 추가 모달 -->
+  <!-- 신규 회원 추가 모달 (개별등록) -->
   <div id="memberModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-3 shadow-2xl">
-      <h3 class="font-bold text-lg text-slate-900">신규 회원 등록</h3>
+      <h3 class="font-bold text-lg text-slate-900">신규 회원 개별 등록</h3>
       <input id="mbName" type="text" placeholder="성명" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
       <input id="mbRole" type="text" placeholder="직책/소속 (예: 회원, 총무, 대명개발)" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
       <input id="mbPhone" type="tel" placeholder="연락처 (010-0000-0000)" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
@@ -390,7 +494,7 @@
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     // =========================================================================
-    // 본인의 Firebase 설정값 (비어두면 로컬 테스트 모드로 동작)
+    // 본인의 Firebase 설정값
     // =========================================================================
     const firebaseConfig = {
   apiKey: "AIzaSyB9bd1C_S2WozAD_6Oz8fPOWUztu7jONdU",
@@ -411,6 +515,10 @@
     let activeRsvpEventId = null;
     let currentNoticeType = 'EVENT';
     let specificNoticeEventId = null;
+
+    // 일괄 불러오기 파싱용 상태
+    let currentBulkTab = 'MEMBERS';
+    let parsedBulkData = [];
 
     let state = {
       events: [],
@@ -548,8 +656,203 @@
     };
 
     // ==========================================
-    // 💡 카카오톡 공지 텍스트 자동 생성 엔진
+    // 🚀 스마트 일괄 불러오기 (Bulk Import) 엔진
     // ==========================================
+    window.openBulkImportModal = (tab = 'MEMBERS') => {
+      currentBulkTab = tab;
+      switchBulkTab(tab);
+      document.getElementById("bulkTextInput").value = "";
+      document.getElementById("bulkFileInput").value = "";
+      parsedBulkData = [];
+      updateBulkPreview();
+      document.getElementById("bulkImportModal").classList.replace("hidden", "flex");
+    };
+
+    window.switchBulkTab = (tab) => {
+      currentBulkTab = tab;
+      ["MEMBERS", "LEDGER"].forEach(t => {
+        const btn = document.getElementById("bulkTab-" + t);
+        if (t === tab) {
+          btn.className = "py-2.5 rounded-xl bg-white text-indigo-900 shadow-sm transition font-bold";
+        } else {
+          btn.className = "py-2.5 rounded-xl transition font-medium text-slate-500";
+        }
+      });
+
+      if (tab === 'MEMBERS') {
+        document.getElementById("bulkGuideTitle").innerText = "회원 명부 일괄 입력 양식";
+        document.getElementById("bulkGuideDesc").innerHTML = `엑셀에서 <code class="bg-white px-1 py-0.5 rounded font-mono font-bold">이름, 직책, 연락처, 완납여부(완납/미납)</code> 열을 복사하여 붙여넣으세요.`;
+        document.getElementById("bulkTextInput").placeholder = "예시:\n홍길동\t회원\t010-1234-5678\t완납\n이순신\t총무\t010-9876-5432\t완납\n강감찬\t회원\t010-1111-2222\t미납";
+      } else {
+        document.getElementById("bulkGuideTitle").innerText = "장부 거래내역 일괄 입력 양식";
+        document.getElementById("bulkGuideDesc").innerHTML = `엑셀에서 <code class="bg-white px-1 py-0.5 rounded font-mono font-bold">날짜, 구분(입금/출금), 항목, 성명/사용처, 금액, 비고</code> 열을 복사하여 붙여넣으세요.`;
+        document.getElementById("bulkTextInput").placeholder = "예시:\n2026-12-07\t입금\t연회비\t홍길동\t120000\t스마트이체\n2026-12-10\t출금\t행사비\t식당결제\t250000\t송년회 식대";
+      }
+      parseBulkInput();
+    };
+
+    window.loadSampleBulkData = () => {
+      if (currentBulkTab === 'MEMBERS') {
+        document.getElementById("bulkTextInput").value = 
+`홍길동\t고문\t010-1111-2222\t완납
+이순신\t회원\t010-3333-4444\t완납
+강감찬\t대명개발\t010-5555-6666\t미납
+유관순\t회원\t010-7777-8888\t완납`;
+      } else {
+        document.getElementById("bulkTextInput").value = 
+`2026-12-15\t입금\t연회비\t홍길동\t120000\t스마트당행
+2026-12-16\t입금\t찬조금\t이순신\t200000\t송년회 찬조
+2026-12-19\t출금\t행사비\t서귀포식당\t350000\t정기모임 식대결제`;
+      }
+      parseBulkInput();
+    };
+
+    window.handleBulkFileUpload = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        document.getElementById("bulkTextInput").value = evt.target.result;
+        parseBulkInput();
+      };
+      reader.readAsText(file, "UTF-8");
+    };
+
+    window.parseBulkInput = () => {
+      const raw = document.getElementById("bulkTextInput").value.trim();
+      parsedBulkData = [];
+
+      if (!raw) {
+        updateBulkPreview();
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/);
+      lines.forEach((line) => {
+        if (!line.trim()) return;
+        // 탭(\t), 쉼표(,), 세미콜론(;) 구분자 자동 분리
+        let tokens = line.split(/[\t,;]/).map(t => t.trim().replace(/^["']|["']$/g, ''));
+        // 쉼표나 탭이 없고 2개 이상 연속 공백인 경우 처리
+        if (tokens.length === 1 && line.includes("  ")) {
+          tokens = line.split(/\s{2,}/).map(t => t.trim());
+        }
+
+        if (currentBulkTab === 'MEMBERS') {
+          const name = tokens[0];
+          if (!name) return;
+          const role = tokens[1] || "회원";
+          const phone = tokens[2] || "";
+          const paidStr = (tokens[3] || "").toLowerCase();
+          const paid = paidStr.includes("완") || paidStr.includes("o") || paidStr.includes("true") || paidStr.includes("120000") || paidStr === "y";
+          parsedBulkData.push({ name, role, phone, paid });
+        } else {
+          const date = tokens[0] || new Date().toISOString().slice(0, 10);
+          const typeRaw = (tokens[1] || "입금").toUpperCase();
+          const type = (typeRaw.includes("출") || typeRaw.includes("지출") || typeRaw.includes("OUT") || typeRaw === "-") ? "OUT" : "IN";
+          const category = tokens[2] || (type === "IN" ? "연회비" : "행사비");
+          const name = tokens[3] || "미지정";
+          const amountRaw = String(tokens[4] || "0").replace(/[^0-9]/g, "");
+          const amount = Number(amountRaw) || 0;
+          const memo = tokens[5] || "";
+
+          if (name && amount > 0) {
+            parsedBulkData.push({ date, type, category, name, amount, memo });
+          }
+        }
+      });
+
+      updateBulkPreview();
+    };
+
+    function updateBulkPreview() {
+      const container = document.getElementById("bulkPreviewTable");
+      const countEl = document.getElementById("bulkParsedCount");
+      const saveBtn = document.getElementById("bulkSaveBtn");
+
+      countEl.innerText = `${parsedBulkData.length}건 인식됨`;
+      saveBtn.disabled = parsedBulkData.length === 0;
+
+      if (parsedBulkData.length === 0) {
+        container.innerHTML = `<p class="p-4 text-center text-slate-400">인식된 데이터가 없습니다. 형식에 맞게 붙여넣어 주세요.</p>`;
+        return;
+      }
+
+      if (currentBulkTab === 'MEMBERS') {
+        container.innerHTML = parsedBulkData.map((m, idx) => `
+          <div class="p-2 flex items-center justify-between gap-2 hover:bg-white">
+            <div class="flex items-center gap-2">
+              <span class="text-slate-400 font-mono text-[10px] w-4">${idx + 1}</span>
+              <span class="font-bold text-slate-900">${m.name}</span>
+              <span class="bg-slate-200 text-slate-700 px-1.5 py-0.2 rounded text-[10px]">${m.role}</span>
+              <span class="text-slate-400">${m.phone || '연락처없음'}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded font-bold text-[10px] ${m.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
+              ${m.paid ? '완납' : '미납'}
+            </span>
+          </div>
+        `).join("");
+      } else {
+        const fmt = (n) => Number(n || 0).toLocaleString("ko-KR") + "원";
+        container.innerHTML = parsedBulkData.map((l, idx) => `
+          <div class="p-2 flex items-center justify-between gap-2 hover:bg-white">
+            <div>
+              <span class="text-slate-400 font-mono text-[10px] mr-1">${idx + 1}</span>
+              <span class="px-1.5 py-0.2 rounded font-bold text-[10px] ${l.type === 'IN' ? 'bg-blue-100 text-blue-700' : 'bg-rose-100 text-rose-700'}">${l.category}</span>
+              <strong class="text-slate-800 ml-1">${l.name}</strong>
+              <span class="text-slate-400 text-[10px] ml-1">(${l.date}${l.memo ? ' · ' + l.memo : ''})</span>
+            </div>
+            <strong class="font-bold ${l.type === 'IN' ? 'text-blue-700' : 'text-rose-600'}">
+              ${l.type === 'IN' ? '+' : '-'}${fmt(l.amount)}
+            </strong>
+          </div>
+        `).join("");
+      }
+    }
+
+    window.executeBulkSave = async () => {
+      if (!parsedBulkData.length) return alert("저장할 데이터가 없습니다.");
+      if (!confirm(`총 ${parsedBulkData.length}건의 데이터를 데이터베이스에 일괄 저장할까요?`)) return;
+
+      const saveBtn = document.getElementById("bulkSaveBtn");
+      saveBtn.disabled = true;
+      saveBtn.innerText = "저장 중...";
+
+      try {
+        if (isFirebaseConfigured) {
+          if (currentBulkTab === 'MEMBERS') {
+            for (const item of parsedBulkData) {
+              await addDoc(collection(db, "members"), item);
+            }
+          } else {
+            for (const item of parsedBulkData) {
+              await addDoc(collection(db, "ledger"), item);
+            }
+          }
+        } else {
+          // 로컬 스토리지 모드
+          if (currentBulkTab === 'MEMBERS') {
+            parsedBulkData.forEach((item, i) => {
+              state.members.push({ id: "m_" + Date.now() + i, ...item });
+            });
+          } else {
+            parsedBulkData.forEach((item, i) => {
+              state.ledger.unshift({ id: "l_" + Date.now() + i, ...item });
+            });
+          }
+          saveLocal();
+        }
+
+        showToast(`성공적으로 ${parsedBulkData.length}건이 등록되었습니다!`, "fa-cloud-arrow-up");
+        closeModal("bulkImportModal");
+      } catch (e) {
+        alert("저장 중 오류가 발생했습니다: " + e.message);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up mr-1"></i>클라우드 DB에 일괄 저장`;
+      }
+    };
+
+    // 카카오톡 공지 생성 엔진
     window.openKakaoNoticeHub = () => {
       specificNoticeEventId = null;
       openKakaoNoticeModal('EVENT');
@@ -696,7 +999,7 @@
         state.members = INITIAL_MEMBERS.map((item, i) => ({ id: "m_" + Date.now() + i, ...item }));
         saveLocal();
       }
-      showToast("데이터 복원이 완료되었습니다.");
+      showToast("초기 데이터 복원이 완료되었습니다.");
     };
 
     // 일정 관련 로직
@@ -912,11 +1215,13 @@
           </div>
           <p class="font-bold text-slate-900">${nextEv.title}</p>
           <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-location-dot mr-1 text-slate-400"></i>${nextEv.location || '장소 협의'}</p>
-          <div class="mt-3 pt-2.5 border-t border-blue-100/70 flex justify-end">
-            <button onclick="openKakaoEventNotice('${nextEv.id}')" class="text-xs font-bold text-amber-900 bg-amber-300 hover:bg-amber-400 px-3 py-1.5 rounded-xl flex items-center gap-1 active:scale-95 transition">
-              <i class="fa-solid fa-comment-dots"></i>이 일정 카톡 공지 복사
-            </button>
-          </div>
+          ${isAdmin ? `
+            <div class="mt-3 pt-2.5 border-t border-blue-100/70 flex justify-end">
+              <button onclick="openKakaoEventNotice('${nextEv.id}')" class="text-xs font-bold text-amber-900 bg-amber-300 hover:bg-amber-400 px-3 py-1.5 rounded-xl flex items-center gap-1 active:scale-95 transition">
+                <i class="fa-solid fa-comment-dots"></i>이 일정 카톡 공지 복사
+              </button>
+            </div>
+          ` : ''}
         </div>
       ` : `<p class="text-xs text-slate-400 py-3 text-center">예정된 일정이 없습니다.</p>`;
 
@@ -954,9 +1259,11 @@
                   <button onclick="openRsvpModal('${ev.id}')" class="bg-blue-50 hover:bg-blue-100 active:scale-95 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-1.5 rounded-xl transition">
                     <i class="fa-solid fa-hand mr-1"></i>투표
                   </button>
-                  <button onclick="openKakaoEventNotice('${ev.id}')" class="bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 border border-amber-200 text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center justify-center gap-1">
-                    <i class="fa-solid fa-comment-dots text-amber-800"></i>카톡
-                  </button>
+                  ${isAdmin ? `
+                    <button onclick="openKakaoEventNotice('${ev.id}')" class="bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 border border-amber-200 text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center justify-center gap-1">
+                      <i class="fa-solid fa-comment-dots text-amber-800"></i>카톡
+                    </button>
+                  ` : ''}
                 </div>
               ` : ''}
             </div>
