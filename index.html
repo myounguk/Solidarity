@@ -50,9 +50,14 @@
           </p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="adminBtn" onclick="openAdminModal()" class="text-xs bg-blue-800 hover:bg-blue-700 border border-blue-600 px-3 py-1.5 rounded-xl font-medium transition shadow-sm active:scale-95">
-          <i class="fa-solid fa-lock mr-1"></i>관리자
+
+      <div class="flex items-center gap-1.5">
+        <!-- 회원 가입 / 내정보 버튼 (스마트 자동 전환) -->
+        <button id="userProfileBtn" onclick="handleUserAuthBtn()" class="text-xs bg-amber-400 hover:bg-amber-300 text-amber-950 px-3 py-1.5 rounded-xl font-bold transition shadow-sm active:scale-95 flex items-center gap-1">
+          <i class="fa-solid fa-user-plus"></i><span id="userProfileBtnText">회원가입</span>
+        </button>
+        <button id="adminBtn" onclick="openAdminModal()" class="text-xs bg-blue-800 hover:bg-blue-700 border border-blue-600 px-2.5 py-1.5 rounded-xl font-medium transition shadow-sm active:scale-95">
+          <i class="fa-solid fa-lock"></i>
         </button>
       </div>
     </div>
@@ -72,19 +77,14 @@
   <div id="adminBanner" class="hidden bg-amber-50 border-b border-amber-200 sticky top-[92px] z-20">
     <div class="max-w-xl mx-auto px-4 py-2 flex items-center justify-between gap-2 text-xs">
       <span class="font-bold text-amber-900 flex items-center gap-1">
-        <i class="fa-solid fa-shield-halved text-amber-600"></i>관리자 모드
+        <i class="fa-solid fa-shield-halved text-amber-600"></i>관리자(총무) 모드
       </span>
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <!-- 일괄 불러오기 허브 버튼 -->
-        <button onclick="openBulkImportModal('MEMBERS')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-lg font-bold shadow-sm flex items-center gap-1 transition active:scale-95">
-          <i class="fa-solid fa-file-import"></i>자료일괄등록
-        </button>
-        <!-- 카톡 공지 생성 버튼 -->
+      <div class="flex items-center gap-1.5">
         <button onclick="openKakaoNoticeHub()" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg font-bold shadow-sm flex items-center gap-1 transition active:scale-95">
           <i class="fa-solid fa-comment-dots"></i>카톡공지
         </button>
         <button onclick="seedInitialData()" class="bg-slate-700 text-white px-2 py-1 rounded-lg hover:bg-slate-800">
-          초기화
+          초기데이터
         </button>
         <button onclick="adminLogout()" class="bg-slate-500 text-white px-2 py-1 rounded-lg hover:bg-slate-600">
           로그아웃
@@ -165,7 +165,7 @@
       <div class="flex justify-between items-center px-1">
         <div>
           <h2 class="font-bold text-lg text-slate-900">행사 및 모임 일정</h2>
-          <p class="text-xs text-slate-500">정기모임, 송년회, 후원 행사에 투표해주세요</p>
+          <p class="text-xs text-slate-500">참석 투표에 참여해 주세요</p>
         </div>
         <button onclick="openEventModal()" class="admin-only hidden bg-blue-700 hover:bg-blue-800 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm active:scale-95 transition">
           <i class="fa-solid fa-plus mr-1"></i>일정 등록
@@ -179,21 +179,15 @@
       <div class="flex justify-between items-center px-1">
         <div>
           <h2 class="font-bold text-lg text-slate-900">투명 정산 장부</h2>
-          <p class="text-xs text-slate-500">모든 회비 및 후원금 내역이 실시간 공개됩니다</p>
+          <p class="text-xs text-slate-500">모든 수입과 지출이 실시간 공개됩니다</p>
         </div>
         <div class="flex gap-1.5">
-          <!-- 장부 일괄불러오기 버튼 -->
-          <button onclick="openBulkImportModal('LEDGER')" class="admin-only hidden bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 active:scale-95 text-xs px-2.5 py-2 rounded-xl font-bold transition">
-            <i class="fa-solid fa-file-import mr-1"></i>일괄불러오기
+          <!-- 결산 내보내기 버튼 -->
+          <button onclick="exportLedgerCSV()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs px-3 py-2 rounded-xl font-bold transition shadow-sm flex items-center gap-1">
+            <i class="fa-solid fa-file-excel"></i>엑셀저장
           </button>
-          <button onclick="openKakaoNoticeModal('FINANCE')" class="admin-only hidden bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 text-xs px-2.5 py-2 rounded-xl font-bold transition">
-            <i class="fa-solid fa-comment-dollar mr-1"></i>결산공지
-          </button>
-          <button onclick="exportLedgerCSV()" class="bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-700 text-xs px-3 py-2 rounded-xl font-semibold transition">
-            <i class="fa-solid fa-file-excel mr-1 text-emerald-600"></i>엑셀
-          </button>
-          <button onclick="openLedgerModal()" class="admin-only hidden bg-blue-700 hover:bg-blue-800 text-white text-xs px-3 py-2 rounded-xl font-bold shadow-sm active:scale-95 transition">
-            <i class="fa-solid fa-plus mr-1"></i>개별등록
+          <button onclick="openLedgerModal()" class="admin-only hidden bg-blue-700 hover:bg-blue-800 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm active:scale-95 transition">
+            <i class="fa-solid fa-plus mr-1"></i>내역 등록
           </button>
         </div>
       </div>
@@ -217,15 +211,11 @@
           <p id="memberSummaryText" class="text-xs text-slate-500">총 0명</p>
         </div>
         <div class="flex gap-1.5">
-          <!-- 회원 일괄불러오기 버튼 -->
-          <button onclick="openBulkImportModal('MEMBERS')" class="admin-only hidden bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 active:scale-95 text-xs px-2.5 py-2 rounded-xl font-bold transition">
-            <i class="fa-solid fa-file-import mr-1"></i>일괄불러오기
+          <button onclick="exportMembersCSV()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs px-3 py-2 rounded-xl font-semibold transition">
+            <i class="fa-solid fa-file-csv mr-1 text-emerald-600"></i>명부 엑셀
           </button>
-          <button onclick="openKakaoNoticeModal('DUES')" class="admin-only hidden bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 text-xs px-2.5 py-2 rounded-xl font-bold transition">
-            <i class="fa-solid fa-paper-plane mr-1"></i>회비공지
-          </button>
-          <button onclick="openMemberModal()" class="admin-only hidden bg-blue-700 hover:bg-blue-800 text-white text-xs px-3 py-2 rounded-xl font-bold shadow-sm active:scale-95 transition">
-            <i class="fa-solid fa-user-plus mr-1"></i>개별등록
+          <button onclick="openJoinModal()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm active:scale-95 transition">
+            <i class="fa-solid fa-user-plus mr-1"></i>직접 가입하기
           </button>
         </div>
       </div>
@@ -247,121 +237,95 @@
     </section>
   </main>
 
-  <!-- ==================== 스마트 일괄 불러오기 모달 ==================== -->
-  <div id="bulkImportModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto no-scrollbar">
-      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-        <div class="flex items-center gap-2">
-          <div class="w-9 h-9 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-black">
-            <i class="fa-solid fa-file-arrow-up"></i>
-          </div>
-          <div>
-            <h3 class="font-bold text-base text-slate-900">자료 스마트 일괄 불러오기</h3>
-            <p class="text-[11px] text-slate-400">엑셀 복사/붙여넣기 또는 CSV 파일 업로드</p>
-          </div>
+  <!-- ==================== 모달 창 모음 ==================== -->
+
+  <!-- 1. 회원 직접 가입 모달 -->
+  <div id="joinModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="text-center">
+        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 mx-auto flex items-center justify-center text-xl mb-2 font-black">
+          <i class="fa-solid fa-address-card"></i>
         </div>
-        <button onclick="closeModal('bulkImportModal')" class="text-slate-400 hover:text-slate-600 p-1">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
+        <h3 class="font-bold text-lg text-slate-900">가치연대 회원 등록</h3>
+        <p class="text-xs text-slate-500 mt-1">이름과 소속을 적으시면 명부에 자동 등록됩니다.</p>
       </div>
 
-      <!-- 모드 선택 탭 -->
-      <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl text-xs font-bold text-slate-600">
-        <button onclick="switchBulkTab('MEMBERS')" id="bulkTab-MEMBERS" class="py-2.5 rounded-xl bg-white text-indigo-900 shadow-sm transition">👥 회원 명부 일괄등록</button>
-        <button onclick="switchBulkTab('LEDGER')" id="bulkTab-LEDGER" class="py-2.5 rounded-xl transition">💰 장부 내역 일괄등록</button>
-      </div>
-
-      <!-- 도움말 & 가이드 -->
-      <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3 text-xs text-indigo-950 space-y-1">
-        <p class="font-bold flex items-center gap-1 text-indigo-900">
-          <i class="fa-solid fa-circle-info"></i><span id="bulkGuideTitle">회원 명부 입력 방법</span>
-        </p>
-        <p id="bulkGuideDesc" class="text-[11px] text-indigo-800/80 leading-relaxed">
-          엑셀에서 <code class="bg-white px-1 py-0.5 rounded font-mono font-bold">이름, 직책, 연락처, 완납여부</code> 열을 복사(Ctrl+C)하여 아래에 붙여넣기(Ctrl+V)하세요.
-        </p>
-      </div>
-
-      <!-- 파일 첨부 / 샘플 넣기 버튼 바 -->
-      <div class="flex items-center justify-between gap-2 text-xs">
-        <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl font-semibold flex items-center gap-1 transition">
-          <i class="fa-solid fa-folder-open text-indigo-600"></i>CSV 파일 선택
-          <input type="file" id="bulkFileInput" accept=".csv, .txt" onchange="handleBulkFileUpload(event)" class="hidden" />
-        </label>
-        <button onclick="loadSampleBulkData()" class="text-indigo-600 hover:underline font-bold text-[11px]">
-          <i class="fa-solid fa-wand-magic-sparkles mr-0.5"></i>샘플 양식 채우기
-        </button>
-      </div>
-
-      <!-- 텍스트 입력창 -->
-      <textarea id="bulkTextInput" rows="6" oninput="parseBulkInput()" placeholder="여기에 엑셀 데이터를 복사해서 붙여넣으세요..." class="w-full border border-slate-200 rounded-2xl p-3 text-xs font-mono focus:outline-none focus:border-indigo-500 bg-slate-50/50"></textarea>
-
-      <!-- 파싱 미리보기 영역 -->
-      <div class="space-y-1.5">
-        <div class="flex justify-between items-center text-xs">
-          <span class="font-bold text-slate-700 flex items-center gap-1">
-            <i class="fa-solid fa-table-list text-indigo-600"></i>인식된 데이터 미리보기
-          </span>
-          <span id="bulkParsedCount" class="text-[11px] font-bold text-indigo-600">0건 인식됨</span>
+      <div class="space-y-2.5">
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 block mb-1">성명 <span class="text-rose-500">*</span></label>
+          <input id="joinName" type="text" placeholder="예: 홍길동" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-blue-500" />
         </div>
-        <div id="bulkPreviewTable" class="bg-slate-50 border border-slate-200 rounded-2xl max-h-40 overflow-y-auto text-[11px] divide-y divide-slate-100 p-1">
-          <p class="p-4 text-center text-slate-400">데이터를 입력하면 여기에 미리보기가 나타납니다.</p>
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 block mb-1">직책 또는 소속/직업 <span class="text-rose-500">*</span></label>
+          <input id="joinRole" type="text" placeholder="예: 회원, 대명개발 대표, 세무사 등" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 block mb-1">휴대폰 번호 <span class="text-rose-500">*</span></label>
+          <input id="joinPhone" type="tel" placeholder="010-0000-0000" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 block mb-1">정보 수정/탈퇴용 4자리 비밀번호 <span class="text-rose-500">*</span></label>
+          <input id="joinPin" type="password" maxlength="4" placeholder="숫자 4자리 (예: 1234)" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-center font-bold tracking-widest focus:outline-none focus:border-blue-500" />
         </div>
       </div>
 
-      <!-- 실행 버튼 -->
-      <div class="flex gap-2 pt-2 border-t border-slate-100">
-        <button onclick="closeModal('bulkImportModal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold">취소</button>
-        <button onclick="executeBulkSave()" id="bulkSaveBtn" disabled class="flex-2 py-2.5 px-6 rounded-xl bg-indigo-600 disabled:bg-slate-300 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition active:scale-95 flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-cloud-arrow-up"></i>클라우드 DB에 일괄 저장
-        </button>
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeModal('joinModal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold">닫기</button>
+        <button onclick="submitJoinMember()" class="flex-1 py-2.5 rounded-xl bg-blue-800 text-white text-sm font-bold shadow-md hover:bg-blue-900 active:scale-95 transition">가입 완료</button>
       </div>
     </div>
   </div>
 
-  <!-- 카카오톡 공지 생성 모달 -->
-  <div id="kakaoNoticeModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+  <!-- 2. 내 정보 조회 / 수정 / 탈퇴 모달 -->
+  <div id="myProfileModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-start border-b border-slate-100 pb-3">
         <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center text-base font-black">
-            <i class="fa-solid fa-comment"></i>
+          <div class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-800 flex items-center justify-center text-lg font-black">
+            <i class="fa-solid fa-user-check"></i>
           </div>
           <div>
-            <h3 class="font-bold text-base text-slate-900">카톡 단톡방 공지 생성기</h3>
-            <p class="text-[11px] text-slate-400">버튼을 누르면 복사되어 단톡방에 바로 붙여넣을 수 있습니다.</p>
+            <h3 id="myProfDisplayName" class="font-bold text-base text-slate-900">내 회원 정보</h3>
+            <span id="myProfPaidBadge" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800">회비 완납</span>
           </div>
         </div>
-        <button onclick="closeModal('kakaoNoticeModal')" class="text-slate-400 hover:text-slate-600 p-1">
+        <button onclick="closeModal('myProfileModal')" class="text-slate-400 hover:text-slate-600 p-1">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
-      <!-- 공지 유형 선택 탭 -->
-      <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-2xl text-xs font-bold text-slate-600">
-        <button onclick="switchNoticeType('EVENT')" id="knTab-EVENT" class="py-2 rounded-xl bg-white text-slate-900 shadow-sm transition">행사·참석</button>
-        <button onclick="switchNoticeType('DUES')" id="knTab-DUES" class="py-2 rounded-xl transition">연회비 안내</button>
-        <button onclick="switchNoticeType('FINANCE')" id="knTab-FINANCE" class="py-2 rounded-xl transition">재정 결산</button>
+      <div class="space-y-2 text-xs">
+        <div>
+          <label class="text-[11px] font-bold text-slate-500 block mb-1">성명</label>
+          <input id="myProfName" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold bg-slate-50" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-500 block mb-1">직책 / 소속</label>
+          <input id="myProfRole" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-500 block mb-1">연락처</label>
+          <input id="myProfPhone" type="tel" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50" />
+        </div>
       </div>
 
-      <!-- 카카오톡 말풍선 미리보기 박스 -->
-      <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 relative">
-        <span class="text-[10px] font-bold text-amber-800 bg-amber-200/60 px-2 py-0.5 rounded-md absolute top-2.5 right-2.5">
-          <i class="fa-solid fa-eye mr-1"></i>미리보기
-        </span>
-        <pre id="kakaoPreviewText" class="text-xs text-slate-800 font-sans whitespace-pre-wrap leading-relaxed max-h-56 overflow-y-auto no-scrollbar pt-2"></pre>
-      </div>
-
-      <!-- 복사 실행 버튼 -->
-      <div class="flex gap-2 pt-1">
-        <button onclick="closeModal('kakaoNoticeModal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold">닫기</button>
-        <button onclick="copyKakaoNoticeText()" class="flex-2 py-2.5 px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-xs shadow-md transition active:scale-95 flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-copy"></i>카톡 공지글 복사하기
+      <div class="pt-2 space-y-2">
+        <button onclick="updateMyProfile()" class="w-full py-2.5 rounded-xl bg-blue-800 text-white font-bold text-xs shadow-md active:scale-95 transition">
+          정보 수정 저장
         </button>
+        <div class="flex justify-between items-center pt-2 border-t border-slate-100 text-xs">
+          <button onclick="logoutMyProfile()" class="text-slate-500 hover:underline">
+            다른 사람으로 로그인
+          </button>
+          <button onclick="withdrawMyProfile()" class="text-rose-600 font-bold hover:underline">
+            <i class="fa-solid fa-user-xmark mr-1"></i>회원 탈퇴
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- 관리자 로그인 모달 -->
+  <!-- 3. 관리자 로그인 모달 -->
   <div id="adminModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
       <div class="text-center">
@@ -382,7 +346,7 @@
     </div>
   </div>
 
-  <!-- 일정 등록 모달 -->
+  <!-- 4. 일정 등록 모달 -->
   <div id="eventModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3 shadow-2xl">
       <h3 class="font-bold text-lg text-slate-900">새 행사 일정 등록</h3>
@@ -400,10 +364,10 @@
     </div>
   </div>
 
-  <!-- 장부 내역 등록 모달 (개별등록) -->
+  <!-- 5. 장부 내역 등록 모달 -->
   <div id="ledgerModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3 shadow-2xl">
-      <h3 class="font-bold text-lg text-slate-900">회비·찬조·지출 개별 등록</h3>
+      <h3 class="font-bold text-lg text-slate-900">회비·찬조·지출 등록</h3>
       <div class="grid grid-cols-2 gap-2">
         <select id="ldType" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold bg-slate-50">
           <option value="IN">입금 (+ 수입)</option>
@@ -428,36 +392,58 @@
     </div>
   </div>
 
-  <!-- 신규 회원 추가 모달 (개별등록) -->
-  <div id="memberModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-3 shadow-2xl">
-      <h3 class="font-bold text-lg text-slate-900">신규 회원 개별 등록</h3>
-      <input id="mbName" type="text" placeholder="성명" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
-      <input id="mbRole" type="text" placeholder="직책/소속 (예: 회원, 총무, 대명개발)" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
-      <input id="mbPhone" type="tel" placeholder="연락처 (010-0000-0000)" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
-      <select id="mbPaid" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm">
-        <option value="true">연회비 완납 (120,000원 납부완료)</option>
-        <option value="false">연회비 미납</option>
-      </select>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('memberModal')" class="px-4 py-2 text-sm text-slate-500">취소</button>
-        <button onclick="saveMember()" class="px-5 py-2 text-sm bg-blue-800 text-white rounded-xl font-bold">등록</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 참석 투표 팝업 모달 -->
+  <!-- 6. 참석 투표 모달 -->
   <div id="rsvpModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-xs w-full p-5 space-y-3 shadow-2xl text-center">
       <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center mx-auto text-xl">
         <i class="fa-solid fa-hand"></i>
       </div>
-      <h4 class="font-bold text-slate-900">행사 참석 여부 확인</h4>
+      <h4 class="font-bold text-slate-900">행사 참석 투표</h4>
       <p class="text-xs text-slate-500">참석 등록 또는 취소하실<br>회원님의 이름을 입력해 주세요.</p>
       <input id="rsvpNameInput" type="text" placeholder="회원 성함 입력" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-center text-sm font-bold" />
       <div class="flex gap-2 pt-1">
         <button onclick="closeModal('rsvpModal')" class="flex-1 py-2 text-sm rounded-xl border border-slate-200 text-slate-600 font-semibold">닫기</button>
         <button onclick="confirmRSVP()" class="flex-1 py-2 text-sm rounded-xl bg-blue-800 text-white font-bold">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. 카카오톡 공지 생성 모달 -->
+  <div id="kakaoNoticeModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center text-base font-black">
+            <i class="fa-solid fa-comment"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base text-slate-900">카톡 단톡방 공지 생성기</h3>
+            <p class="text-[11px] text-slate-400">버튼을 누르면 복사되어 단톡방에 바로 붙여넣을 수 있습니다.</p>
+          </div>
+        </div>
+        <button onclick="closeModal('kakaoNoticeModal')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-2xl text-xs font-bold text-slate-600">
+        <button onclick="switchNoticeType('EVENT')" id="knTab-EVENT" class="py-2 rounded-xl bg-white text-slate-900 shadow-sm transition">행사·참석</button>
+        <button onclick="switchNoticeType('DUES')" id="knTab-DUES" class="py-2 rounded-xl transition">연회비 안내</button>
+        <button onclick="switchNoticeType('FINANCE')" id="knTab-FINANCE" class="py-2 rounded-xl transition">재정 결산</button>
+      </div>
+
+      <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 relative">
+        <span class="text-[10px] font-bold text-amber-800 bg-amber-200/60 px-2 py-0.5 rounded-md absolute top-2.5 right-2.5">
+          <i class="fa-solid fa-eye mr-1"></i>미리보기
+        </span>
+        <pre id="kakaoPreviewText" class="text-xs text-slate-800 font-sans whitespace-pre-wrap leading-relaxed max-h-56 overflow-y-auto no-scrollbar pt-2"></pre>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeModal('kakaoNoticeModal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold">닫기</button>
+        <button onclick="copyKakaoNoticeText()" class="flex-2 py-2.5 px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-xs shadow-md transition active:scale-95 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-copy"></i>카톡 공지글 복사하기
+        </button>
       </div>
     </div>
   </div>
@@ -491,9 +477,8 @@
     let currentNoticeType = 'EVENT';
     let specificNoticeEventId = null;
 
-    // 일괄 불러오기 파싱용 상태
-    let currentBulkTab = 'MEMBERS';
-    let parsedBulkData = [];
+    // 현재 기기에 등록된 본인 회원 ID
+    let myMemberId = localStorage.getItem("gachi_my_member_id") || null;
 
     let state = {
       events: [],
@@ -522,21 +507,21 @@
     ];
 
     const INITIAL_MEMBERS = [
-      { name: "김주리", role: "회원", phone: "010-0000-0001", paid: true },
-      { name: "성기영", role: "회원", phone: "010-0000-0002", paid: true },
-      { name: "김성관", role: "회원", phone: "010-0000-0003", paid: true },
-      { name: "김종복", role: "회원", phone: "010-0000-0004", paid: true },
-      { name: "강영아", role: "회원", phone: "010-0000-0005", paid: true },
-      { name: "이경희", role: "회원", phone: "010-0000-0006", paid: true },
-      { name: "양석진", role: "회원", phone: "010-0000-0007", paid: true },
-      { name: "김정훈", role: "회원", phone: "010-0000-0008", paid: true },
-      { name: "김일태", role: "회원", phone: "010-0000-0009", paid: true },
-      { name: "서윤식", role: "회원", phone: "010-0000-0010", paid: true },
-      { name: "강형진", role: "회원", phone: "010-0000-0011", paid: true },
-      { name: "김대유", role: "회원", phone: "010-0000-0012", paid: true },
-      { name: "김태헌", role: "회원", phone: "010-0000-0013", paid: true },
-      { name: "이천용", role: "대명개발", phone: "010-0000-0014", paid: true },
-      { name: "김재홍", role: "회원", phone: "010-0000-0015", paid: true }
+      { name: "김주리", role: "회원", phone: "010-0000-0001", paid: true, pin: "1234" },
+      { name: "성기영", role: "회원", phone: "010-0000-0002", paid: true, pin: "1234" },
+      { name: "김성관", role: "회원", phone: "010-0000-0003", paid: true, pin: "1234" },
+      { name: "김종복", role: "회원", phone: "010-0000-0004", paid: true, pin: "1234" },
+      { name: "강영아", role: "회원", phone: "010-0000-0005", paid: true, pin: "1234" },
+      { name: "이경희", role: "회원", phone: "010-0000-0006", paid: true, pin: "1234" },
+      { name: "양석진", role: "회원", phone: "010-0000-0007", paid: true, pin: "1234" },
+      { name: "김정훈", role: "회원", phone: "010-0000-0008", paid: true, pin: "1234" },
+      { name: "김일태", role: "회원", phone: "010-0000-0009", paid: true, pin: "1234" },
+      { name: "서윤식", role: "회원", phone: "010-0000-0010", paid: true, pin: "1234" },
+      { name: "강형진", role: "회원", phone: "010-0000-0011", paid: true, pin: "1234" },
+      { name: "김대유", role: "회원", phone: "010-0000-0012", paid: true, pin: "1234" },
+      { name: "김태헌", role: "회원", phone: "010-0000-0013", paid: true, pin: "1234" },
+      { name: "이천용", role: "대명개발", phone: "010-0000-0014", paid: true, pin: "1234" },
+      { name: "김재홍", role: "회원", phone: "010-0000-0015", paid: true, pin: "1234" }
     ];
 
     // 앱 초기화 로직
@@ -561,6 +546,7 @@
       onSnapshot(query(collection(db, "members"), orderBy("name", "asc")), (snap) => {
         state.members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderAll();
+        updateMyProfileHeaderButton();
       });
     } else {
       const saved = localStorage.getItem("gachi_app_v2");
@@ -584,6 +570,7 @@
         saveLocal();
       }
       renderAll();
+      updateMyProfileHeaderButton();
     }
 
     function saveLocal() {
@@ -617,8 +604,8 @@
       document.getElementById("adminBanner").classList.toggle("hidden", !active);
       document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !active));
       document.getElementById("adminBtn").innerHTML = active
-        ? `<i class="fa-solid fa-unlock mr-1 text-amber-300"></i>관리중`
-        : `<i class="fa-solid fa-lock mr-1"></i>관리자`;
+        ? `<i class="fa-solid fa-unlock text-amber-300"></i>`
+        : `<i class="fa-solid fa-lock"></i>`;
       renderAll();
     }
 
@@ -631,203 +618,203 @@
     };
 
     // ==========================================
-    // 🚀 스마트 일괄 불러오기 (Bulk Import) 엔진
+    // 👤 [핵심] 회원 자율 가입 / 수정 / 탈퇴 로직
     // ==========================================
-    window.openBulkImportModal = (tab = 'MEMBERS') => {
-      currentBulkTab = tab;
-      switchBulkTab(tab);
-      document.getElementById("bulkTextInput").value = "";
-      document.getElementById("bulkFileInput").value = "";
-      parsedBulkData = [];
-      updateBulkPreview();
-      document.getElementById("bulkImportModal").classList.replace("hidden", "flex");
-    };
+    function updateMyProfileHeaderButton() {
+      const myMember = state.members.find(m => m.id === myMemberId);
+      const btn = document.getElementById("userProfileBtn");
+      const btnText = document.getElementById("userProfileBtnText");
 
-    window.switchBulkTab = (tab) => {
-      currentBulkTab = tab;
-      ["MEMBERS", "LEDGER"].forEach(t => {
-        const btn = document.getElementById("bulkTab-" + t);
-        if (t === tab) {
-          btn.className = "py-2.5 rounded-xl bg-white text-indigo-900 shadow-sm transition font-bold";
-        } else {
-          btn.className = "py-2.5 rounded-xl transition font-medium text-slate-500";
-        }
-      });
-
-      if (tab === 'MEMBERS') {
-        document.getElementById("bulkGuideTitle").innerText = "회원 명부 일괄 입력 양식";
-        document.getElementById("bulkGuideDesc").innerHTML = `엑셀에서 <code class="bg-white px-1 py-0.5 rounded font-mono font-bold">이름, 직책, 연락처, 완납여부(완납/미납)</code> 열을 복사하여 붙여넣으세요.`;
-        document.getElementById("bulkTextInput").placeholder = "예시:\n홍길동\t회원\t010-1234-5678\t완납\n이순신\t총무\t010-9876-5432\t완납\n강감찬\t회원\t010-1111-2222\t미납";
+      if (myMember) {
+        btnText.innerText = `${myMember.name}님`;
+        btn.className = "text-xs bg-emerald-400 hover:bg-emerald-300 text-emerald-950 px-3 py-1.5 rounded-xl font-bold transition shadow-sm active:scale-95 flex items-center gap-1";
       } else {
-        document.getElementById("bulkGuideTitle").innerText = "장부 거래내역 일괄 입력 양식";
-        document.getElementById("bulkGuideDesc").innerHTML = `엑셀에서 <code class="bg-white px-1 py-0.5 rounded font-mono font-bold">날짜, 구분(입금/출금), 항목, 성명/사용처, 금액, 비고</code> 열을 복사하여 붙여넣으세요.`;
-        document.getElementById("bulkTextInput").placeholder = "예시:\n2026-12-07\t입금\t연회비\t홍길동\t120000\t스마트이체\n2026-12-10\t출금\t행사비\t식당결제\t250000\t송년회 식대";
-      }
-      parseBulkInput();
-    };
-
-    window.loadSampleBulkData = () => {
-      if (currentBulkTab === 'MEMBERS') {
-        document.getElementById("bulkTextInput").value = 
-`홍길동\t고문\t010-1111-2222\t완납
-이순신\t회원\t010-3333-4444\t완납
-강감찬\t대명개발\t010-5555-6666\t미납
-유관순\t회원\t010-7777-8888\t완납`;
-      } else {
-        document.getElementById("bulkTextInput").value = 
-`2026-12-15\t입금\t연회비\t홍길동\t120000\t스마트당행
-2026-12-16\t입금\t찬조금\t이순신\t200000\t송년회 찬조
-2026-12-19\t출금\t행사비\t서귀포식당\t350000\t정기모임 식대결제`;
-      }
-      parseBulkInput();
-    };
-
-    window.handleBulkFileUpload = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        document.getElementById("bulkTextInput").value = evt.target.result;
-        parseBulkInput();
-      };
-      reader.readAsText(file, "UTF-8");
-    };
-
-    window.parseBulkInput = () => {
-      const raw = document.getElementById("bulkTextInput").value.trim();
-      parsedBulkData = [];
-
-      if (!raw) {
-        updateBulkPreview();
-        return;
-      }
-
-      const lines = raw.split(/\r?\n/);
-      lines.forEach((line) => {
-        if (!line.trim()) return;
-        // 탭(\t), 쉼표(,), 세미콜론(;) 구분자 자동 분리
-        let tokens = line.split(/[\t,;]/).map(t => t.trim().replace(/^["']|["']$/g, ''));
-        // 쉼표나 탭이 없고 2개 이상 연속 공백인 경우 처리
-        if (tokens.length === 1 && line.includes("  ")) {
-          tokens = line.split(/\s{2,}/).map(t => t.trim());
-        }
-
-        if (currentBulkTab === 'MEMBERS') {
-          const name = tokens[0];
-          if (!name) return;
-          const role = tokens[1] || "회원";
-          const phone = tokens[2] || "";
-          const paidStr = (tokens[3] || "").toLowerCase();
-          const paid = paidStr.includes("완") || paidStr.includes("o") || paidStr.includes("true") || paidStr.includes("120000") || paidStr === "y";
-          parsedBulkData.push({ name, role, phone, paid });
-        } else {
-          const date = tokens[0] || new Date().toISOString().slice(0, 10);
-          const typeRaw = (tokens[1] || "입금").toUpperCase();
-          const type = (typeRaw.includes("출") || typeRaw.includes("지출") || typeRaw.includes("OUT") || typeRaw === "-") ? "OUT" : "IN";
-          const category = tokens[2] || (type === "IN" ? "연회비" : "행사비");
-          const name = tokens[3] || "미지정";
-          const amountRaw = String(tokens[4] || "0").replace(/[^0-9]/g, "");
-          const amount = Number(amountRaw) || 0;
-          const memo = tokens[5] || "";
-
-          if (name && amount > 0) {
-            parsedBulkData.push({ date, type, category, name, amount, memo });
-          }
-        }
-      });
-
-      updateBulkPreview();
-    };
-
-    function updateBulkPreview() {
-      const container = document.getElementById("bulkPreviewTable");
-      const countEl = document.getElementById("bulkParsedCount");
-      const saveBtn = document.getElementById("bulkSaveBtn");
-
-      countEl.innerText = `${parsedBulkData.length}건 인식됨`;
-      saveBtn.disabled = parsedBulkData.length === 0;
-
-      if (parsedBulkData.length === 0) {
-        container.innerHTML = `<p class="p-4 text-center text-slate-400">인식된 데이터가 없습니다. 형식에 맞게 붙여넣어 주세요.</p>`;
-        return;
-      }
-
-      if (currentBulkTab === 'MEMBERS') {
-        container.innerHTML = parsedBulkData.map((m, idx) => `
-          <div class="p-2 flex items-center justify-between gap-2 hover:bg-white">
-            <div class="flex items-center gap-2">
-              <span class="text-slate-400 font-mono text-[10px] w-4">${idx + 1}</span>
-              <span class="font-bold text-slate-900">${m.name}</span>
-              <span class="bg-slate-200 text-slate-700 px-1.5 py-0.2 rounded text-[10px]">${m.role}</span>
-              <span class="text-slate-400">${m.phone || '연락처없음'}</span>
-            </div>
-            <span class="px-2 py-0.5 rounded font-bold text-[10px] ${m.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
-              ${m.paid ? '완납' : '미납'}
-            </span>
-          </div>
-        `).join("");
-      } else {
-        const fmt = (n) => Number(n || 0).toLocaleString("ko-KR") + "원";
-        container.innerHTML = parsedBulkData.map((l, idx) => `
-          <div class="p-2 flex items-center justify-between gap-2 hover:bg-white">
-            <div>
-              <span class="text-slate-400 font-mono text-[10px] mr-1">${idx + 1}</span>
-              <span class="px-1.5 py-0.2 rounded font-bold text-[10px] ${l.type === 'IN' ? 'bg-blue-100 text-blue-700' : 'bg-rose-100 text-rose-700'}">${l.category}</span>
-              <strong class="text-slate-800 ml-1">${l.name}</strong>
-              <span class="text-slate-400 text-[10px] ml-1">(${l.date}${l.memo ? ' · ' + l.memo : ''})</span>
-            </div>
-            <strong class="font-bold ${l.type === 'IN' ? 'text-blue-700' : 'text-rose-600'}">
-              ${l.type === 'IN' ? '+' : '-'}${fmt(l.amount)}
-            </strong>
-          </div>
-        `).join("");
+        btnText.innerText = "회원가입";
+        btn.className = "text-xs bg-amber-400 hover:bg-amber-300 text-amber-950 px-3 py-1.5 rounded-xl font-bold transition shadow-sm active:scale-95 flex items-center gap-1";
       }
     }
 
-    window.executeBulkSave = async () => {
-      if (!parsedBulkData.length) return alert("저장할 데이터가 없습니다.");
-      if (!confirm(`총 ${parsedBulkData.length}건의 데이터를 데이터베이스에 일괄 저장할까요?`)) return;
-
-      const saveBtn = document.getElementById("bulkSaveBtn");
-      saveBtn.disabled = true;
-      saveBtn.innerText = "저장 중...";
-
-      try {
-        if (isFirebaseConfigured) {
-          if (currentBulkTab === 'MEMBERS') {
-            for (const item of parsedBulkData) {
-              await addDoc(collection(db, "members"), item);
-            }
-          } else {
-            for (const item of parsedBulkData) {
-              await addDoc(collection(db, "ledger"), item);
-            }
-          }
-        } else {
-          // 로컬 스토리지 모드
-          if (currentBulkTab === 'MEMBERS') {
-            parsedBulkData.forEach((item, i) => {
-              state.members.push({ id: "m_" + Date.now() + i, ...item });
-            });
-          } else {
-            parsedBulkData.forEach((item, i) => {
-              state.ledger.unshift({ id: "l_" + Date.now() + i, ...item });
-            });
-          }
-          saveLocal();
-        }
-
-        showToast(`성공적으로 ${parsedBulkData.length}건이 등록되었습니다!`, "fa-cloud-arrow-up");
-        closeModal("bulkImportModal");
-      } catch (e) {
-        alert("저장 중 오류가 발생했습니다: " + e.message);
-      } finally {
-        saveBtn.disabled = false;
-        saveBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up mr-1"></i>클라우드 DB에 일괄 저장`;
+    window.handleUserAuthBtn = () => {
+      const myMember = state.members.find(m => m.id === myMemberId);
+      if (myMember) {
+        openMyProfileModal(myMember);
+      } else {
+        openJoinModal();
       }
     };
 
-    // 카카오톡 공지 생성 엔진
+    window.openJoinModal = () => {
+      document.getElementById("joinName").value = "";
+      document.getElementById("joinRole").value = "";
+      document.getElementById("joinPhone").value = "";
+      document.getElementById("joinPin").value = "";
+      document.getElementById("joinModal").classList.replace("hidden", "flex");
+    };
+
+    window.submitJoinMember = async () => {
+      const name = document.getElementById("joinName").value.trim();
+      const role = document.getElementById("joinRole").value.trim() || "회원";
+      const phone = document.getElementById("joinPhone").value.trim();
+      const pin = document.getElementById("joinPin").value.trim();
+
+      if (!name || !phone || !pin) {
+        return alert("이름, 연락처, 4자리 비밀번호를 모두 입력해 주세요.");
+      }
+      if (pin.length !== 4 || isNaN(pin)) {
+        return alert("비밀번호는 숫자 4자리로 입력해 주세요.");
+      }
+
+      // 이미 같은 전화번호가 있는지 확인
+      const exists = state.members.find(m => m.phone === phone);
+      if (exists) {
+        return alert(`이미 동일한 연락처로 등록된 회원(${exists.name}님)이 있습니다.`);
+      }
+
+      const payload = {
+        name,
+        role,
+        phone,
+        pin,
+        paid: false,
+        createdAt: new Date().toISOString()
+      };
+
+      let newId = "m_" + Date.now();
+      if (isFirebaseConfigured) {
+        const docRef = await addDoc(collection(db, "members"), payload);
+        newId = docRef.id;
+      } else {
+        state.members.push({ id: newId, ...payload });
+        saveLocal();
+      }
+
+      myMemberId = newId;
+      localStorage.setItem("gachi_my_member_id", newId);
+      updateMyProfileHeaderButton();
+      closeModal("joinModal");
+      showToast(`${name}님, 가치연대 회원 등록이 완료되었습니다!`, "fa-user-check");
+    };
+
+    function openMyProfileModal(member) {
+      document.getElementById("myProfDisplayName").innerText = `${member.name} 님의 프로필`;
+      document.getElementById("myProfPaidBadge").innerText = member.paid ? "연회비 완납" : "연회비 미납";
+      document.getElementById("myProfPaidBadge").className = `text-[10px] px-2 py-0.5 rounded-full font-bold ${member.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}`;
+      
+      document.getElementById("myProfName").value = member.name;
+      document.getElementById("myProfRole").value = member.role || "회원";
+      document.getElementById("myProfPhone").value = member.phone || "";
+
+      document.getElementById("myProfileModal").classList.replace("hidden", "flex");
+    }
+
+    window.updateMyProfile = async () => {
+      const myMember = state.members.find(m => m.id === myMemberId);
+      if (!myMember) return;
+
+      const inputPin = prompt("정보 수정을 위해 가입 시 설정한 4자리 비밀번호를 입력하세요:");
+      if (inputPin !== myMember.pin) {
+        return alert("비밀번호가 일치하지 않습니다.");
+      }
+
+      const name = document.getElementById("myProfName").value.trim();
+      const role = document.getElementById("myProfRole").value.trim() || "회원";
+      const phone = document.getElementById("myProfPhone").value.trim();
+
+      if (!name) return alert("이름을 입력하세요.");
+
+      if (isFirebaseConfigured) {
+        await updateDoc(doc(db, "members", myMemberId), { name, role, phone });
+      } else {
+        myMember.name = name;
+        myMember.role = role;
+        myMember.phone = phone;
+        saveLocal();
+      }
+
+      closeModal("myProfileModal");
+      updateMyProfileHeaderButton();
+      showToast("회원 정보가 성공적으로 수정되었습니다.");
+    };
+
+    window.logoutMyProfile = () => {
+      localStorage.removeItem("gachi_my_member_id");
+      myMemberId = null;
+      updateMyProfileHeaderButton();
+      closeModal("myProfileModal");
+      showToast("내 프로필 연동이 해제되었습니다.");
+    };
+
+    window.withdrawMyProfile = async () => {
+      const myMember = state.members.find(m => m.id === myMemberId);
+      if (!myMember) return;
+
+      const inputPin = prompt(`정말 가치연대에서 탈퇴하시겠습니까?\n본인 확인을 위해 4자리 비밀번호를 입력하세요:`);
+      if (inputPin !== myMember.pin) {
+        return alert("비밀번호가 일치하지 않습니다.");
+      }
+
+      if (!confirm("탈퇴 시 회원 명부에서 즉시 삭제됩니다. 계속할까요?")) return;
+
+      if (isFirebaseConfigured) {
+        await deleteDoc(doc(db, "members", myMemberId));
+      } else {
+        state.members = state.members.filter(m => m.id !== myMemberId);
+        saveLocal();
+      }
+
+      localStorage.removeItem("gachi_my_member_id");
+      myMemberId = null;
+      updateMyProfileHeaderButton();
+      closeModal("myProfileModal");
+      showToast("회원 탈퇴 및 삭제가 완료되었습니다.", "fa-user-slash");
+    };
+
+    // 관리자가 특정 회원 삭제
+    window.deleteMemberByAdmin = async (id, name) => {
+      if (!isAdmin) return;
+      if (!confirm(`[관리자 권한] '${name}' 회원을 명부에서 완전히 삭제할까요?`)) return;
+
+      if (isFirebaseConfigured) {
+        await deleteDoc(doc(db, "members", id));
+      } else {
+        state.members = state.members.filter(m => m.id !== id);
+        saveLocal();
+      }
+      showToast(`${name} 회원이 삭제되었습니다.`);
+    };
+
+    // ==========================================
+    // 📊 엑셀 (CSV) 내보내기 로직
+    // ==========================================
+    window.exportMembersCSV = () => {
+      let csv = "\uFEFF성명,직책/소속,연락처,연회비완납여부\n";
+      state.members.forEach(m => {
+        csv += `"${m.name}","${m.role || '회원'}","${m.phone || ''}","${m.paid ? '완납' : '미납'}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `가치연대_회원명부_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      showToast("회원 명부 엑셀이 다운로드되었습니다.");
+    };
+
+    window.exportLedgerCSV = () => {
+      let csv = "\uFEFF날짜,구분,항목,대상/내역,금액,비고/메모\n";
+      state.ledger.forEach(l => {
+        csv += `${l.date},${l.type === 'IN' ? '입금' : '출금'},${l.category},"${l.name}",${l.type === 'IN' ? l.amount : -l.amount},"${l.memo || ''}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `가치연대_정산장부_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      showToast("정산 장부 엑셀이 다운로드되었습니다.");
+    };
+
+    // ==========================================
+    // 📢 카톡 공지 생성 엔진
+    // ==========================================
     window.openKakaoNoticeHub = () => {
       specificNoticeEventId = null;
       openKakaoNoticeModal('EVENT');
@@ -965,7 +952,7 @@
     };
 
     window.seedInitialData = async () => {
-      if (!confirm("정산서 초기 데이터(16건 거래내역, 회원 15명)로 복원하시겠습니까?")) return;
+      if (!confirm("초기 데이터(정산서 16건, 회원 15명)를 데이터베이스에 등록할까요?")) return;
       if (isFirebaseConfigured) {
         for (const item of INITIAL_LEDGER) await addDoc(collection(db, "ledger"), item);
         for (const m of INITIAL_MEMBERS) await addDoc(collection(db, "members"), m);
@@ -974,10 +961,10 @@
         state.members = INITIAL_MEMBERS.map((item, i) => ({ id: "m_" + Date.now() + i, ...item }));
         saveLocal();
       }
-      showToast("초기 데이터 복원이 완료되었습니다.");
+      showToast("초기 데이터가 등록되었습니다.");
     };
 
-    // 일정 관련 로직
+    // 일정 등록/취소/삭제
     window.openEventModal = () => {
       document.getElementById("evDate").value = new Date().toISOString().slice(0, 10);
       document.getElementById("eventModal").classList.replace("hidden", "flex");
@@ -1027,16 +1014,28 @@
       showToast("일정이 삭제되었습니다.");
     };
 
+    // 참석 투표 (스마트 자동 인식)
     window.openRsvpModal = (id) => {
       activeRsvpEventId = id;
-      document.getElementById("rsvpNameInput").value = "";
-      document.getElementById("rsvpModal").classList.replace("hidden", "flex");
+      const myMember = state.members.find(m => m.id === myMemberId);
+
+      if (myMember) {
+        // 이미 가입된 회원이면 즉시 투표/취소 처리!
+        toggleRsvpForName(myMember.name);
+      } else {
+        document.getElementById("rsvpNameInput").value = "";
+        document.getElementById("rsvpModal").classList.replace("hidden", "flex");
+      }
     };
 
     window.confirmRSVP = async () => {
       const name = document.getElementById("rsvpNameInput").value.trim();
       if (!name) return alert("성함을 입력해 주세요.");
-      
+      closeModal("rsvpModal");
+      toggleRsvpForName(name);
+    };
+
+    async function toggleRsvpForName(name) {
       const ev = state.events.find(e => e.id === activeRsvpEventId);
       if (!ev) return;
       const list = Array.isArray(ev.attendees) ? [...ev.attendees] : [];
@@ -1056,8 +1055,7 @@
         ev.attendees = list;
         saveLocal();
       }
-      closeModal("rsvpModal");
-    };
+    }
 
     // 장부 관련 로직
     window.openLedgerModal = () => {
@@ -1103,46 +1101,9 @@
       renderLedger();
     };
 
-    window.exportLedgerCSV = () => {
-      let csv = "\uFEFF날짜,구분,항목,대상/내역,금액,비고/메모\n";
-      state.ledger.forEach(l => {
-        csv += `${l.date},${l.type === 'IN' ? '입금' : '출금'},${l.category},"${l.name}",${l.type === 'IN' ? l.amount : -l.amount},"${l.memo || ''}"\n`;
-      });
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `가치연대_정산장부_${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
-      showToast("엑셀 파일이 다운로드되었습니다.");
-    };
-
-    // 회원 명부 로직
-    window.openMemberModal = () => {
-      document.getElementById("memberModal").classList.replace("hidden", "flex");
-    };
-
-    window.saveMember = async () => {
-      const name = document.getElementById("mbName").value.trim();
-      const role = document.getElementById("mbRole").value.trim() || "회원";
-      const phone = document.getElementById("mbPhone").value.trim();
-      const paid = document.getElementById("mbPaid").value === "true";
-
-      if (!name) return alert("회원 이름을 입력하세요.");
-
-      const payload = { name, role, phone, paid };
-      if (isFirebaseConfigured) {
-        await addDoc(collection(db, "members"), payload);
-      } else {
-        state.members.push({ id: "m_" + Date.now(), ...payload });
-        saveLocal();
-      }
-      closeModal("memberModal");
-      showToast("새 회원이 등록되었습니다.");
-    };
-
     window.toggleMemberPaid = async (id, currentPaid) => {
       if (!isAdmin) {
-        showToast("회비 완납 표시는 관리자만 변경 가능합니다.", "fa-lock");
+        showToast("회비 완납 표시는 관리자(총무)만 변경 가능합니다.", "fa-lock");
         return;
       }
       if (isFirebaseConfigured) {
@@ -1190,13 +1151,16 @@
           </div>
           <p class="font-bold text-slate-900">${nextEv.title}</p>
           <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-location-dot mr-1 text-slate-400"></i>${nextEv.location || '장소 협의'}</p>
-          ${isAdmin ? `
-            <div class="mt-3 pt-2.5 border-t border-blue-100/70 flex justify-end">
+          <div class="mt-3 pt-2.5 border-t border-blue-100/70 flex justify-between items-center">
+            <button onclick="openRsvpModal('${nextEv.id}')" class="text-xs font-bold text-blue-700 bg-blue-100/80 hover:bg-blue-200 px-3 py-1.5 rounded-xl flex items-center gap-1 active:scale-95 transition">
+              <i class="fa-solid fa-hand"></i>참석투표하기
+            </button>
+            ${isAdmin ? `
               <button onclick="openKakaoEventNotice('${nextEv.id}')" class="text-xs font-bold text-amber-900 bg-amber-300 hover:bg-amber-400 px-3 py-1.5 rounded-xl flex items-center gap-1 active:scale-95 transition">
-                <i class="fa-solid fa-comment-dots"></i>이 일정 카톡 공지 복사
+                <i class="fa-solid fa-comment-dots"></i>카톡공지복사
               </button>
-            </div>
-          ` : ''}
+            ` : ''}
+          </div>
         </div>
       ` : `<p class="text-xs text-slate-400 py-3 text-center">예정된 일정이 없습니다.</p>`;
 
@@ -1308,13 +1272,20 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="font-bold text-slate-900 text-sm">${m.name}</span>
-              <span class="text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded font-medium">${m.role}</span>
+              <span class="text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded font-medium">${m.role || '회원'}</span>
             </div>
             ${m.phone ? `<a href="tel:${m.phone}" class="text-xs text-blue-600 mt-1 inline-block"><i class="fa-solid fa-phone mr-1"></i>${m.phone}</a>` : `<span class="text-[11px] text-slate-400 mt-0.5 block">연락처 미등록</span>`}
           </div>
-          <button onclick="toggleMemberPaid('${m.id}', ${m.paid})" class="text-xs px-3 py-1.5 rounded-xl font-bold transition active:scale-95 ${m.paid ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200'}">
-            ${m.paid ? '<i class="fa-solid fa-check mr-1 text-[10px]"></i>완납' : '미납'}
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleMemberPaid('${m.id}', ${m.paid})" class="text-xs px-3 py-1.5 rounded-xl font-bold transition active:scale-95 ${m.paid ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200'}">
+              ${m.paid ? '<i class="fa-solid fa-check mr-1 text-[10px]"></i>완납' : '미납'}
+            </button>
+            ${isAdmin ? `
+              <button onclick="deleteMemberByAdmin('${m.id}', '${m.name}')" title="관리자 회원 삭제" class="text-slate-300 hover:text-rose-500 p-1.5 text-xs">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            ` : ''}
+          </div>
         </div>
       `).join("") || `<p class="col-span-full py-8 text-center text-xs text-slate-400">일치하는 회원이 없습니다.</p>`;
     };
