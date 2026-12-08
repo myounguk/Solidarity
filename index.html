@@ -3,70 +3,448 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>가치연대 - 회비 장부 & 회원 일정 관리</title>
+  <title>가치연대</title>
 
-  <!-- PWA & 홈 화면 바로가기 설정 -->
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="logo.png" />
-  <link rel="apple-touch-icon" href="logo.png" />
-  <meta name="mobile-web-app-capable" content="yes" />
+  <!-- PWA & Mobile Meta -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1e3a8a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#1e293b" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
 
-  <!-- 카카오톡 링크 공유 (Open Graph) 메타 태그 -->
+  <!-- Open Graph -->
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="가치연대" />
-  <meta property="og:title" content="가치연대 - 투명 회비 장부 & 회원 일정" />
-  <meta property="og:description" content="가치연대 회비 납부 현황, 투명한 회계 장부 및 모임 일정을 확인하세요." />
-  <meta property="og:image" content="logo.png" />
+  <meta property="og:title" content="가치연대 - 투명 회비 장부 & 모임 관리" />
+  <meta property="og:description" content="실시간 회비 현황, 영수증 증빙, 모임 일정 및 회원 명부" />
+  <meta property="og:image" content="./logo.png" />
 
-  <!-- Pretendard Font -->
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  
-  <!-- FontAwesome 6 -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Cache Control -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
 
-  <!-- Tailwind CSS CDN -->
+  <!-- Tailwind CSS & FontAwesome & Pretendard Font -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 
   <style>
     body {
-      font-family: 'Pretendard', sans-serif;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
       background-color: #f8fafc;
     }
-    .custom-scrollbar::-webkit-scrollbar {
-      width: 4px;
-      height: 4px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 4px;
-    }
+    .custom-scroll::-webkit-scrollbar { display: none; }
+    .custom-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 24px); }
   </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
 
-  <!-- Firebase SDKs -->
+  <!-- ================= App Shell Container ================= -->
+  <div id="app" class="max-w-md mx-auto min-h-screen bg-slate-50 relative flex flex-col pb-28 border-x border-slate-200/80 shadow-xl">
+
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <img src="./logo.png" alt="가치연대 로고" class="w-8 h-8 rounded-full object-cover border border-slate-200 shadow-sm" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'32\' height=\'32\' viewBox=\'0 0 32 32\'><circle cx=\'16\' cy=\'16\' r=\'16\' fill=\'%231e3a8a\'/><text x=\'50%25\' y=\'55%25\' font-size=\'12\' font-weight=\'bold\' fill=\'%23ffffff\' dominant-baseline=\'middle\' text-anchor=\'middle\'>가치</text></svg>'">
+        <div>
+          <h1 class="text-base font-extrabold text-slate-900 tracking-tight leading-none">가치연대</h1>
+          <span class="text-[10px] text-slate-400 font-medium">투명 회비 &amp; 모임 일정</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="shareKakaoLink()" title="공유하기" class="p-2 text-slate-500 hover:text-blue-600 active:scale-95 rounded-lg hover:bg-slate-100 transition">
+          <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+        </button>
+        <button id="adminAuthBtn" onclick="toggleAdminAuth()" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 active:scale-95 transition flex items-center gap-1">
+          <i class="fa-solid fa-lock text-[10px]"></i>
+          <span>총무인증</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Top Tab Navigation -->
+    <nav class="sticky top-[53px] z-30 bg-white border-b border-slate-200 grid grid-cols-4 text-center text-sm font-bold shadow-sm">
+      <button onclick="switchTab('home')" id="tab-btn-home" class="py-3 text-blue-600 border-b-2 border-blue-600 transition-colors">홈·요약</button>
+      <button onclick="switchTab('events')" id="tab-btn-events" class="py-3 text-slate-500 border-b-2 border-transparent transition-colors">행사일정</button>
+      <button onclick="switchTab('ledger')" id="tab-btn-ledger" class="py-3 text-slate-500 border-b-2 border-transparent transition-colors">회비·찬조</button>
+      <button onclick="switchTab('members')" id="tab-btn-members" class="py-3 text-slate-500 border-b-2 border-transparent transition-colors">회원명부</button>
+    </nav>
+
+    <!-- Admin Status Banner (Shown when authenticated) -->
+    <div id="adminBanner" class="hidden bg-amber-500 text-white text-xs px-4 py-2 flex items-center justify-between font-medium shadow-inner">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>총무(관리자) 모드 작동 중</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="copyKakaoNotice()" class="underline font-bold hover:text-amber-100 text-[11px]"><i class="fa-solid fa-bullhorn mr-1"></i>카톡공지복사</button>
+        <button onclick="resetToOfficialReportData()" class="underline font-bold hover:text-amber-100 text-[11px]"><i class="fa-solid fa-rotate mr-1"></i>정산서동기화</button>
+      </div>
+    </div>
+
+    <!-- PWA Install Prompt Banner for Android -->
+    <div id="pwaBanner" class="hidden mx-4 mt-3 p-3 bg-gradient-to-r from-blue-900 to-indigo-900 text-white rounded-xl shadow-md flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <img src="./logo.png" class="w-8 h-8 rounded-lg border border-white/20" alt="app icon" />
+        <div>
+          <div class="text-xs font-bold leading-tight">가치연대 앱으로 홈 화면에 설치</div>
+          <div class="text-[10px] text-blue-200">터치 한 번으로 빠르게 접속하세요</div>
+        </div>
+      </div>
+      <button id="pwaInstallBtn" class="bg-white text-blue-900 px-3 py-1.5 rounded-lg text-xs font-bold shadow hover:bg-blue-50 active:scale-95 transition">설치</button>
+    </div>
+
+    <!-- ================= Main Content Views ================= -->
+    <main class="flex-1 p-4 space-y-4">
+
+      <!-- ================= 1. HOME TAB ================= -->
+      <section id="tab-home" class="space-y-4">
+        
+        <!-- Big Navy Blue Gradient Balance Card -->
+        <div class="rounded-2xl p-6 text-white shadow-lg bg-gradient-to-br from-[#1e3a8a] via-[#1e40af] to-[#0f172a] relative overflow-hidden">
+          <div class="absolute right-[-20px] top-[-20px] w-36 h-36 bg-blue-400/10 rounded-full blur-2xl"></div>
+          
+          <div class="flex items-center justify-between relative z-10 mb-1">
+            <span class="text-xs font-medium text-blue-200">현재 가치연대 총 잔액</span>
+            <span class="text-[11px] font-semibold bg-white/15 px-2.5 py-0.5 rounded-full backdrop-blur-sm text-blue-100 border border-white/10">연회비 120,000원</span>
+          </div>
+
+          <div class="text-3xl font-extrabold tracking-tight relative z-10 my-2">
+            <span id="home-total-balance">1,600,000</span><span class="text-2xl font-bold ml-1">원</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-4 mt-3 border-t border-white/15 relative z-10">
+            <div>
+              <div class="text-[11px] text-blue-200">총 수입 (회비·찬조)</div>
+              <div class="text-base font-bold text-emerald-300 tracking-tight" id="home-total-income">+1,800,000원</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-blue-200">총 지출 (후원·행사)</div>
+              <div class="text-base font-bold text-rose-300 tracking-tight" id="home-total-expense">-200,000원</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upcoming Event Card -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+              <i class="fa-regular fa-calendar-check text-blue-600"></i>
+              <span>다가오는 행사 일정</span>
+            </h3>
+            <button onclick="switchTab('events')" class="text-xs text-blue-600 font-bold hover:underline flex items-center">
+              전체보기 &gt;
+            </button>
+          </div>
+          <div id="home-next-event-container">
+            <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-blue-700">2026-12-19 18:30</span>
+                <span class="text-[11px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded-full">참석 3명</span>
+              </div>
+              <div class="text-sm font-extrabold text-slate-900 mt-1">2026년 가치연대 송년 정기모임</div>
+              <div class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                <i class="fa-solid fa-location-dot text-slate-400"></i>
+                <span>서귀포시 내 정산 후 공지</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Ledger Feed Card -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-receipt text-blue-600"></i>
+              <span>최근 회비·찬조 내역</span>
+            </h3>
+            <button onclick="switchTab('ledger')" class="text-xs text-blue-600 font-bold hover:underline">
+              전체장부 &gt;
+            </button>
+          </div>
+          <div id="home-recent-ledger" class="divide-y divide-slate-100">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Dues Encouragement Callout Banner -->
+        <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-4 shadow-sm flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-amber-400 text-lg font-bold">
+              <i class="fa-solid fa-hand-holding-dollar"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold">연회비 납부 현황 확인</div>
+              <div class="text-[11px] text-slate-300" id="home-dues-status-text">16명 중 15명 완납 (93.7%)</div>
+            </div>
+          </div>
+          <button onclick="switchTab('members')" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition shadow">
+            회원명부 확인
+          </button>
+        </div>
+
+      </section>
+
+      <!-- ================= 2. EVENTS TAB ================= -->
+      <section id="tab-events" class="space-y-4 hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">모임 및 행사 일정</h2>
+            <p class="text-xs text-slate-500">참석 여부를 투표해 주시면 예약에 큰 도움이 됩니다.</p>
+          </div>
+          <button id="adminAddEventBtn" onclick="openEventModal()" class="hidden bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-2 rounded-xl font-bold shadow-sm flex items-center gap-1 transition">
+            <i class="fa-solid fa-plus"></i> 일정등록
+          </button>
+        </div>
+        <div id="events-list" class="space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- ================= 3. LEDGER TAB ================= -->
+      <section id="tab-ledger" class="space-y-4 hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">가치연대 투명 장부</h2>
+            <p class="text-xs text-slate-500">모든 입출금 내역과 영수증 사진을 확인하실 수 있습니다.</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="exportLedgerCSV()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs px-2.5 py-1.5 rounded-lg font-bold transition border border-slate-200">
+              <i class="fa-solid fa-file-excel mr-1 text-emerald-600"></i>엑셀
+            </button>
+            <button id="adminAddLedgerBtn" onclick="openLedgerModal()" class="hidden bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg font-bold shadow-sm transition flex items-center gap-1">
+              <i class="fa-solid fa-plus"></i> 입출금등록
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="flex items-center gap-2">
+          <button onclick="filterLedger('all')" id="flt-all" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white shadow-sm">전체</button>
+          <button onclick="filterLedger('income')" id="flt-income" class="px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200">수입 (회비·찬조)</button>
+          <button onclick="filterLedger('expense')" id="flt-expense" class="px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200">지출 (후원·행사)</button>
+        </div>
+
+        <div id="ledger-list" class="space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- ================= 4. MEMBERS TAB ================= -->
+      <section id="tab-members" class="space-y-4 hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">가치연대 회원 명부</h2>
+            <p class="text-xs text-slate-500">연회비(12만원) 납부 여부 및 회원 정보</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="exportMembersCSV()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs px-2.5 py-1.5 rounded-lg font-bold transition border border-slate-200">
+              <i class="fa-solid fa-download mr-1 text-slate-600"></i>명부저장
+            </button>
+            <button onclick="openMemberSelfModal()" class="bg-slate-900 hover:bg-black text-white text-xs px-3 py-1.5 rounded-lg font-bold transition">
+              <i class="fa-solid fa-user-plus mr-1"></i>내정보수정/등록
+            </button>
+          </div>
+        </div>
+
+        <!-- Member Search Box -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+          <input type="text" id="memberSearchInput" oninput="renderMembers()" placeholder="회원 이름 또는 전화번호 뒷자리 검색" class="w-full pl-8 pr-3 py-2 bg-white rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        </div>
+
+        <div id="members-list" class="space-y-2">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Quick Account Notice Footer -->
+    <footer class="mt-auto bg-slate-100 border-t border-slate-200/80 p-4 text-center text-xs text-slate-500 space-y-1">
+      <div class="font-bold text-slate-700">농협 352-0840-1753-23 (가치연대)</div>
+      <div class="text-[11px] text-slate-400">회비 및 찬조금 입금 시 반드시 실명으로 입금 부탁드립니다.</div>
+    </footer>
+
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. Receipt Lightbox Modal (영수증 사진 확대 뷰어) -->
+  <div id="receiptModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
+      <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-receipt text-blue-400"></i>
+          <span class="text-xs font-bold" id="receiptModalTitle">증빙 영수증 확인</span>
+        </div>
+        <button onclick="closeReceiptModal()" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-3 bg-slate-950 flex-1 overflow-auto flex items-center justify-center">
+        <img id="receiptModalImg" src="" alt="영수증 사진" class="max-w-full max-h-[60vh] object-contain rounded-lg border border-slate-800" />
+      </div>
+      <div class="p-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-600 flex items-center justify-between">
+        <span id="receiptModalDesc" class="font-semibold truncate mr-2"></span>
+        <button onclick="downloadReceiptImg()" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 flex-shrink-0">
+          <i class="fa-solid fa-download mr-1"></i>저장
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Admin Ledger Modal (입출금 등록 및 영수증 촬영/업로드) -->
+  <div id="ledgerModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm" id="ledgerModalTitle">회비 / 지출 내역 등록</h3>
+        <button onclick="closeLedgerModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="ledgerForm" onsubmit="handleSaveLedger(event)" class="p-5 space-y-3.5 overflow-y-auto text-xs">
+        <input type="hidden" id="ledgerEditId" />
+        
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">구분</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-type-income" onclick="setLedgerType('income')" class="py-2.5 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 font-extrabold">수입 (회비/찬조)</button>
+            <button type="button" id="btn-type-expense" onclick="setLedgerType('expense')" class="py-2.5 rounded-xl border-2 border-slate-200 text-slate-600 font-extrabold">지출 (후원/행사)</button>
+          </div>
+          <input type="hidden" id="ledgerType" value="income" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">일자</label>
+            <input type="date" id="ledgerDate" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 font-medium" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">금액 (원)</label>
+            <input type="number" id="ledgerAmount" placeholder="120000" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 font-medium" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">항목 / 회원명</label>
+          <input type="text" id="ledgerTitle" placeholder="예: 김주리(연회비) 또는 성기영(서귀산과고 후원)" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">비고 / 은행거래 적요</label>
+          <input type="text" id="ledgerDesc" placeholder="예: 스마트당행 입금, S-새마을 출금 등" class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <!-- 영수증 사진 업로드 & 카메라 촬영 구역 -->
+        <div class="p-3 bg-slate-50 rounded-xl border border-dashed border-slate-300 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-camera text-blue-600"></i> 영수증 / 이체증 사진 첨부
+            </span>
+            <span class="text-[10px] text-slate-400">자동 최적화 압축</span>
+          </div>
+
+          <!-- 사진 파일 선택 및 촬영 인풋 -->
+          <input type="file" id="ledgerReceiptInput" accept="image/*" capture="environment" onchange="handleReceiptFileSelect(event)" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700" />
+
+          <!-- 미리보기 영역 -->
+          <div id="receiptPreviewContainer" class="hidden relative mt-2 bg-slate-900 rounded-lg p-1.5">
+            <img id="receiptPreviewImg" src="" alt="미리보기" class="max-h-36 mx-auto rounded object-contain" />
+            <button type="button" onclick="removeSelectedReceipt()" class="absolute top-2 right-2 bg-rose-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shadow hover:bg-rose-700">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <input type="hidden" id="ledgerReceiptBase64" />
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeLedgerModal()" class="flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-bold">취소</button>
+          <button type="submit" class="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-md">저장 완료</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Admin Event Modal -->
+  <div id="eventModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm" id="eventModalTitle">행사 일정 등록</h3>
+        <button onclick="closeEventModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="eventForm" onsubmit="handleSaveEvent(event)" class="p-5 space-y-3 text-xs">
+        <input type="hidden" id="eventEditId" />
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">행사명</label>
+          <input type="text" id="eventTitle" placeholder="예: 2026년 가치연대 송년 정기모임" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">일시</label>
+            <input type="datetime-local" id="eventDate" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">장소</label>
+            <input type="text" id="eventLocation" placeholder="예: 서귀포시 식당" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">상세 안내 내용</label>
+          <textarea id="eventDesc" rows="3" placeholder="안건 및 준비물 등" class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeEventModal()" class="flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-bold">취소</button>
+          <button type="submit" class="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-md">일정 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Member Self Edit Modal -->
+  <div id="memberSelfModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm">회원 정보 등록 / 수정</h3>
+        <button onclick="closeMemberSelfModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="memberSelfForm" onsubmit="handleSaveMemberSelf(event)" class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">성명</label>
+          <input type="text" id="selfName" required placeholder="본인 성명" class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">전화번호</label>
+          <input type="tel" id="selfPhone" placeholder="010-0000-0000" class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">소속 / 직함</label>
+          <input type="text" id="selfRole" placeholder="예: 회원 또는 업체명" class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">개인 보안 PIN (숫자 4자리)</label>
+          <input type="password" id="selfPin" maxlength="4" required placeholder="수정 시 본인 인증용 (기본: 0000)" class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 tracking-widest text-center text-sm font-bold" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeMemberSelfModal()" class="flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-bold">취소</button>
+          <button type="submit" class="flex-1 py-3 bg-slate-900 text-white rounded-xl font-bold hover:bg-black shadow-md">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= FIREBASE SDK & APPLICATION LOGIC ================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { 
-      getFirestore, collection, getDocs, addDoc, doc, updateDoc, deleteDoc 
+      getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, orderBy 
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { 
-      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged 
+      getAuth, signInAnonymously, onAuthStateChanged, signOut 
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    // 🔴 [Firebase 콘솔의 Value 프로젝트 설정값으로 입력해주세요]
+    // 1. Firebase Configuration (Project: value)
     const firebaseConfig = {
   apiKey: "AIzaSyB9bd1C_S2WozAD_6Oz8fPOWUztu7jONdU",
   authDomain: "value-b3696.firebaseapp.com",
@@ -78,1182 +456,914 @@
   measurementId: "G-PZ9M965204"
 };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const auth = getAuth(app);
+    // Safe Init
+    let app, db, auth;
+    try {
+      app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      auth = getAuth(app);
+    } catch(e) {
+      console.warn("Firebase Init fallback:", e);
+    }
 
     window.db = db;
     window.auth = auth;
-    window.collection = collection;
-    window.getDocs = getDocs;
-    window.addDoc = addDoc;
-    window.doc = doc;
-    window.updateDoc = updateDoc;
-    window.deleteDoc = deleteDoc;
-    window.signInWithEmailAndPassword = signInWithEmailAndPassword;
-    window.signOut = signOut;
-    window.onAuthStateChanged = onAuthStateChanged;
-  </script>
-</head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col bg-slate-50">
 
-  <!-- 안드로이드 앱 바로 설치 배너 -->
-  <div id="pwaInstallBanner" class="hidden bg-slate-900 text-white px-4 py-2.5 shadow-md flex items-center justify-between border-b border-slate-700">
-    <div class="flex items-center gap-2.5">
-      <img src="logo.png" alt="logo" class="w-7 h-7 rounded-md object-contain bg-white p-0.5" onerror="this.src='https://via.placeholder.com/32?text=가';" />
-      <div>
-        <p class="text-xs font-bold leading-tight">가치연대 앱을 홈 화면에 추가</p>
-        <p class="text-[10px] text-slate-300">앱처럼 바로 접속하고 간편하게 사용하세요</p>
-      </div>
-    </div>
-    <div class="flex items-center gap-1.5">
-      <button onclick="installPwaApp()" class="text-xs px-3 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold rounded-lg transition active:scale-95 shadow-sm">
-        설치
-      </button>
-      <button onclick="dismissInstallBanner()" class="text-slate-400 hover:text-white p-1 text-xs">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-  </div>
-
-  <!-- 상단 헤더 (초기 깔끔한 화이트 & 슬레이트 룩) -->
-  <header class="sticky top-0 z-40 bg-white border-b border-slate-200">
-    <div class="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <!-- 첨부된 logo.png 아이콘 -->
-        <img src="logo.png" alt="가치연대" class="w-8 h-8 rounded-lg object-contain bg-white border border-slate-200" onerror="this.onerror=null; this.src='https://via.placeholder.com/32/1e293b/ffffff?text=가';" />
-        <div>
-          <div class="flex items-center gap-1.5">
-            <h1 class="font-bold text-base leading-none text-slate-900 tracking-tight">가치연대</h1>
-            <span class="text-[9px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 font-bold">v2.1</span>
-          </div>
-          <span class="text-[10px] text-slate-500 font-medium">투명 회계 장부 & 참여 공동체</span>
-        </div>
-      </div>
-
-      <!-- 우측 컨트롤: 카톡 공유 + 총무 모드 -->
-      <div class="flex items-center gap-1.5">
-        <button onclick="shareKakaoLink()" title="링크 공유" class="text-xs px-2.5 py-1.5 rounded-lg font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1 active:scale-95">
-          <i class="fa-solid fa-share-nodes text-[11px] text-slate-500"></i>
-          <span>공유</span>
-        </button>
-
-        <button id="adminLoginBtn" onclick="openAdminModal()" class="text-xs px-2.5 py-1.5 rounded-lg font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1 active:scale-95">
-          <i class="fa-solid fa-lock text-[11px] text-slate-500"></i>
-          <span>총무</span>
-        </button>
-
-        <div id="adminBadge" class="hidden items-center gap-1">
-          <span class="text-[11px] font-bold text-slate-800 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded-full flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-slate-900 animate-pulse"></span> 총무 인증
-          </span>
-          <button onclick="handleAdminLogout()" title="로그아웃" class="text-xs p-1.5 text-slate-400 hover:text-rose-600">
-            <i class="fa-solid fa-arrow-right-from-bracket"></i>
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- 메인 영역 -->
-  <main class="flex-1 max-w-2xl w-full mx-auto p-4 space-y-4">
-
-    <!-- 초기 계좌 카드 (초록색 없음 / 모던 차콜 블랙) -->
-    <div class="bg-slate-900 rounded-2xl p-4 text-white shadow-sm relative overflow-hidden">
-      <div class="relative z-10 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
-            2025 가치연대 공식 계좌
-          </span>
-          <span class="text-xs text-slate-300">연회비 : <strong class="text-white font-bold">120,000원</strong></span>
-        </div>
-        <div class="pt-1 flex items-center justify-between">
-          <div>
-            <div class="text-xs text-slate-400 font-medium">새마을금고</div>
-            <div class="text-lg font-bold tracking-wider select-all text-white" id="bankAccText">9002-XXXX-XXXX-X</div>
-            <div class="text-xs text-slate-300 mt-0.5">예금주: 이명욱 (총무)</div>
-          </div>
-          <button onclick="copyAccountInfo()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5 shadow-sm active:scale-95">
-            <i class="fa-regular fa-copy"></i>
-            <span>계좌 복사</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 탭 네비게이션 (모던 심플 룩) -->
-    <div class="grid grid-cols-3 bg-slate-200/70 p-1 rounded-xl text-xs font-bold text-slate-600">
-      <button id="tabBtn-ledger" onclick="switchTab('ledger')" class="py-2.5 rounded-lg transition-all flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm">
-        <i class="fa-solid fa-receipt text-slate-700"></i>
-        <span>회비 장부</span>
-      </button>
-      <button id="tabBtn-members" onclick="switchTab('members')" class="py-2.5 rounded-lg transition-all flex items-center justify-center gap-1.5 hover:text-slate-900">
-        <i class="fa-solid fa-users text-slate-500"></i>
-        <span>회원 명부</span>
-      </button>
-      <button id="tabBtn-events" onclick="switchTab('events')" class="py-2.5 rounded-lg transition-all flex items-center justify-center gap-1.5 hover:text-slate-900">
-        <i class="fa-solid fa-calendar-check text-slate-500"></i>
-        <span>모임 일정</span>
-      </button>
-    </div>
-
-    <!-- [TAB 1] 회비 장부 -->
-    <section id="tab-ledger" class="space-y-3">
-      <!-- 수지 요약 -->
-      <div class="grid grid-cols-3 gap-2">
-        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
-          <span class="text-[11px] font-medium text-slate-500 block mb-0.5">총 수입</span>
-          <span id="summary-income" class="text-sm font-bold text-slate-900">0원</span>
-        </div>
-        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
-          <span class="text-[11px] font-medium text-slate-500 block mb-0.5">총 지출</span>
-          <span id="summary-expense" class="text-sm font-bold text-rose-600">0원</span>
-        </div>
-        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs bg-slate-50">
-          <span class="text-[11px] font-medium text-slate-500 block mb-0.5">현재 잔액</span>
-          <span id="summary-balance" class="text-sm font-black text-slate-900">0원</span>
-        </div>
-      </div>
-
-      <!-- 관리자 전용 제어 바 (초기화 & 추가) -->
-      <div id="adminLedgerControls" class="hidden bg-slate-100 border border-slate-200 p-3 rounded-xl flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 text-xs text-slate-700 font-bold">
-          <i class="fa-solid fa-screwdriver-wrench"></i>
-          <span>장부 관리 도구</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <!-- 💡 기존 찌꺼기 데이터를 지우고 정확한 160만 원으로 복구하는 버튼 -->
-          <button onclick="resetAndSeedAccurateData()" class="px-2.5 py-1.5 bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-xs" title="기존 중복을 지우고 160만 원으로 초기화">
-            <i class="fa-solid fa-rotate-left"></i>
-            <span>데이터 초기화 (160만)</span>
-          </button>
-          <button onclick="openLedgerAddModal()" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-xs">
-            <i class="fa-solid fa-plus"></i>
-            <span>내역 추가</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 정렬 & CSV 버튼 -->
-      <div class="flex items-center justify-between text-xs px-1">
-        <span class="text-slate-500 font-medium" id="ledgerCountLabel">총 0건의 입출금 내역</span>
-        <button onclick="exportLedgerCSV()" class="text-slate-700 hover:text-slate-900 font-semibold flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 shadow-xs active:scale-95 transition">
-          <i class="fa-solid fa-file-excel text-slate-600"></i>
-          <span>엑셀(CSV) 저장</span>
-        </button>
-      </div>
-
-      <!-- 내역 리스트 -->
-      <div id="ledgerList" class="space-y-2">
-        <div class="text-center py-10 text-slate-400 text-xs">장부 내역을 동기화 중입니다...</div>
-      </div>
-    </section>
-
-    <!-- [TAB 2] 회원 명부 -->
-    <section id="tab-members" class="hidden space-y-3">
-      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
-        <div>
-          <span class="text-xs text-slate-500 block">회비 납부 현황</span>
-          <div class="text-sm font-bold text-slate-900 mt-0.5">
-            완납 <span id="paidMemberCount" class="text-slate-900 font-bold">0</span>명 / 총 <span id="totalMemberCount">0</span>명
-          </div>
-        </div>
-        <button onclick="openMyRegistrationModal()" class="px-3 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition flex items-center gap-1.5 active:scale-95 shadow-xs">
-          <i class="fa-solid fa-user-plus"></i>
-          <span id="myMemberBtnLabel">신규 회원 등록</span>
-        </button>
-      </div>
-
-      <!-- 카톡 공지 생성 센터 (관리자 전용) -->
-      <div id="adminNoticeHub" class="hidden bg-slate-900 text-white p-3.5 rounded-xl space-y-2 shadow-sm">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span class="text-xs font-bold tracking-wide">총무 카톡 공지 생성 센터</span>
-          </div>
-          <button onclick="exportMembersCSV()" class="text-[11px] text-slate-300 hover:text-white bg-slate-800 border border-slate-700 px-2 py-1 rounded-lg flex items-center gap-1">
-            <i class="fa-solid fa-file-csv"></i> 명부 다운
-          </button>
-        </div>
-        <p class="text-[11px] text-slate-400">클릭 한 번으로 카톡 단체방 공지문을 복사하세요.</p>
-        <div class="flex gap-2 pt-1">
-          <button onclick="copyKakaoNotice('dues')" class="flex-1 py-1.5 bg-amber-400 hover:bg-amber-500 text-slate-900 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1">
-            <i class="fa-solid fa-comment"></i> 회비 미납 공지문
-          </button>
-          <button onclick="copyKakaoNotice('all')" class="flex-1 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1">
-            <i class="fa-solid fa-bullhorn"></i> 결산 요약 공지
-          </button>
-        </div>
-      </div>
-
-      <div id="membersList" class="space-y-2">
-        <div class="text-center py-10 text-slate-400 text-xs">회원 명부를 불러오는 중입니다...</div>
-      </div>
-    </section>
-
-    <!-- [TAB 3] 모임 일정 -->
-    <section id="tab-events" class="hidden space-y-3">
-      <div class="flex items-center justify-between px-1">
-        <span class="text-xs font-semibold text-slate-600">진행 중인 모임 & 참석 투표</span>
-        <button id="adminAddEventBtn" onclick="openEventAddModal()" class="hidden px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold transition items-center gap-1">
-          <i class="fa-solid fa-plus"></i> 새 모임 개설
-        </button>
-      </div>
-
-      <div id="eventsList" class="space-y-3">
-        <div class="text-center py-10 text-slate-400 text-xs">등록된 일정을 확인 중입니다...</div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ==================== 모달창 영역 ==================== -->
-
-  <!-- 관리자 로그인 모달 -->
-  <div id="modalAdminLogin" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xs w-full p-5 space-y-4 shadow-xl border border-slate-100">
-      <div class="text-center space-y-1">
-        <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-800 flex items-center justify-center mx-auto text-base">
-          <i class="fa-solid fa-shield-halved"></i>
-        </div>
-        <h3 class="text-base font-bold text-slate-900">총무 권한 로그인</h3>
-        <p class="text-xs text-slate-500">관리자 이메일 계정으로 로그인해주세요.</p>
-      </div>
-      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="space-y-3">
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">이메일</label>
-          <input type="email" id="adminEmail" required placeholder="admin@gachi.org" class="w-full text-xs px-3 py-2 border rounded-lg border-slate-300 focus:outline-none focus:border-slate-900" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">비밀번호</label>
-          <input type="password" id="adminPassword" required placeholder="••••••••" class="w-full text-xs px-3 py-2 border rounded-lg border-slate-300 focus:outline-none focus:border-slate-900" />
-        </div>
-        <div class="flex gap-2 pt-1">
-          <button type="button" onclick="closeAdminModal()" class="flex-1 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200">취소</button>
-          <button type="submit" class="flex-1 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800">로그인</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 회원 가입/수정 모달 -->
-  <div id="modalMemberForm" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
-      <div class="flex items-center justify-between border-b pb-3">
-        <h3 class="text-sm font-bold text-slate-900" id="memberModalTitle">가치연대 회원 등록</h3>
-        <button onclick="closeModal('modalMemberForm')" class="text-slate-400 hover:text-slate-600">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <form id="memberForm" onsubmit="handleMemberSubmit(event)" class="space-y-3">
-        <input type="hidden" id="memberFormId" />
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">이름 *</label>
-          <input type="text" id="memberFormName" required placeholder="홍길동" class="w-full text-xs px-3 py-2 border rounded-lg border-slate-300" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">연락처 *</label>
-          <input type="tel" id="memberFormPhone" required placeholder="010-1234-5678" class="w-full text-xs px-3 py-2 border rounded-lg border-slate-300" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">역할 또는 소속</label>
-          <input type="text" id="memberFormRole" placeholder="회원 / 청년위원 / 디자이너" class="w-full text-xs px-3 py-2 border rounded-lg border-slate-300" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">수정/탈퇴용 4자리 암호 *</label>
-          <input type="password" id="memberFormPin" maxlength="4" required placeholder="숫자 4자리" class="w-full text-xs px-3 py-2 border rounded-lg border-slate-300" />
-        </div>
-        <div id="memberWithdrawSection" class="hidden pt-2 border-t">
-          <button type="button" onclick="handleMemberWithdraw()" class="w-full py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg border border-rose-200">
-            <i class="fa-solid fa-user-xmark mr-1"></i> 명부에서 탈퇴하기
-          </button>
-        </div>
-        <div class="flex gap-2 pt-2">
-          <button type="button" onclick="closeModal('modalMemberForm')" class="flex-1 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg">닫기</button>
-          <button type="submit" class="flex-1 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800">저장하기</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 장부 추가 모달 -->
-  <div id="modalLedgerAdd" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
-      <div class="flex items-center justify-between border-b pb-3">
-        <h3 class="text-sm font-bold text-slate-900">장부 내역 추가</h3>
-        <button onclick="closeModal('modalLedgerAdd')" class="text-slate-400 hover:text-slate-600">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <form id="ledgerForm" onsubmit="handleLedgerSubmit(event)" class="space-y-3">
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">구분</label>
-            <select id="ledgerType" class="w-full text-xs px-2.5 py-2 border rounded-lg border-slate-300">
-              <option value="income">수입 (+)</option>
-              <option value="expense">지출 (-)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">거래일자</label>
-            <input type="date" id="ledgerDate" required class="w-full text-xs px-2 py-2 border rounded-lg border-slate-300" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">내용 / 적요</label>
-          <input type="text" id="ledgerTitle" required placeholder="정기회비 납부 / 다과 구매 등" class="w-full text-xs px-3 py-2 border rounded-lg border-slate-300" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">금액 (원)</label>
-          <input type="number" id="ledgerAmount" required placeholder="120000" class="w-full text-xs px-3 py-2 border rounded-lg border-slate-300" />
-        </div>
-        <div class="flex gap-2 pt-2">
-          <button type="button" onclick="closeModal('modalLedgerAdd')" class="flex-1 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg">취소</button>
-          <button type="submit" class="flex-1 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800">저장</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 모임 일정 모달 -->
-  <div id="modalEventAdd" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
-      <div class="flex items-center justify-between border-b pb-3">
-        <h3 class="text-sm font-bold text-slate-900">새 모임 일정 개설</h3>
-        <button onclick="closeModal('modalEventAdd')" class="text-slate-400 hover:text-slate-600">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <form id="eventForm" onsubmit="handleEventSubmit(event)" class="space-y-3">
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">모임명</label>
-          <input type="text" id="eventTitle" required placeholder="3월 정기 모임" class="w-full text-xs px-3 py-2 border rounded-lg border-slate-300" />
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">일시</label>
-            <input type="datetime-local" id="eventDateTime" required class="w-full text-xs px-2 py-2 border rounded-lg border-slate-300" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">장소</label>
-            <input type="text" id="eventLocation" required placeholder="모임 장소" class="w-full text-xs px-2.5 py-2 border rounded-lg border-slate-300" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">안내 내용</label>
-          <textarea id="eventDesc" rows="2" placeholder="준비물 및 안건" class="w-full text-xs px-3 py-2 border rounded-lg border-slate-300"></textarea>
-        </div>
-        <div class="flex gap-2 pt-2">
-          <button type="button" onclick="closeModal('modalEventAdd')" class="flex-1 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg">취소</button>
-          <button type="submit" class="flex-1 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800">개설하기</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 로딩 오버레이 -->
-  <div id="loadingOverlay" class="fixed inset-0 z-[100] bg-slate-900/40 backdrop-blur-[2px] hidden flex flex-col items-center justify-center gap-2">
-    <div class="w-9 h-9 border-3 border-slate-400 border-t-white rounded-full animate-spin"></div>
-    <span class="text-xs font-bold text-white drop-shadow">데이터를 처리 중입니다...</span>
-  </div>
-
-  <!-- ==================== 자바스크립트 ==================== -->
-  <script>
-    // -------------------------------------------------------------
-    // 기준 데이터 (수입 총액 정확히 1,600,000원 세팅)
-    // -------------------------------------------------------------
-    const INITIAL_MEMBERS = [
-      { name: "이명욱", phone: "010-9114-1234", role: "총무", paid: true, pin: "1234" },
-      { name: "강민석", phone: "010-2345-6781", role: "회원", paid: true, pin: "0000" },
-      { name: "김지훈", phone: "010-3456-7892", role: "회원", paid: true, pin: "0000" },
-      { name: "박수현", phone: "010-4567-8903", role: "운영위원", paid: true, pin: "0000" },
-      { name: "최영호", phone: "010-5678-9014", role: "회원", paid: true, pin: "0000" },
-      { name: "정다운", phone: "010-6789-0125", role: "회원", paid: true, pin: "0000" },
-      { name: "한상우", phone: "010-7890-1236", role: "회원", paid: true, pin: "0000" },
-      { name: "윤서연", phone: "010-8901-2347", role: "회원", paid: true, pin: "0000" },
-      { name: "오지호", phone: "010-9012-3458", role: "회원", paid: true, pin: "0000" },
-      { name: "배현진", phone: "010-1122-3349", role: "회원", paid: true, pin: "0000" }
+    // Official Bank Report Initial Ledger (16 items, Total Balance: 1,600,000 KRW)
+    const OFFICIAL_LEDGER = [
+      { date: '2026-12-07', type: 'income', title: '김주리(연회비)', desc: '스마트당행 (이명욱 계좌로 입금)', amount: 120000, receipt: null },
+      { date: '2025-10-04', type: 'expense', title: '성기영(서귀산과고 후원)', desc: 'S-새마을 출금', amount: 200000, receipt: null },
+      { date: '2025-09-23', type: 'income', title: '김성관', desc: 'CD이체', amount: 120000, receipt: null },
+      { date: '2025-09-20', type: 'income', title: '김종복(가치회비)', desc: '폰신한은행', amount: 120000, receipt: null },
+      { date: '2025-09-19', type: 'income', title: '강영아', desc: 'PC하나은행', amount: 120000, receipt: null },
+      { date: '2025-09-19', type: 'income', title: '이경희', desc: 'PC우리은행', amount: 120000, receipt: null },
+      { date: '2025-09-19', type: 'income', title: '양석진', desc: '폰국민은행', amount: 120000, receipt: null },
+      { date: '2025-09-19', type: 'income', title: '김정훈', desc: '폰제주은행', amount: 120000, receipt: null },
+      { date: '2025-09-19', type: 'income', title: '김일태', desc: '폰카카오', amount: 120000, receipt: null },
+      { date: '2025-09-19', type: 'income', title: '서윤식', desc: '폰국민은행', amount: 120000, receipt: null },
+      { date: '2025-09-19', type: 'income', title: '강형진', desc: '폰새마을', amount: 120000, receipt: null },
+      { date: '2025-08-08', type: 'income', title: '045-성기영', desc: 'CD새마을', amount: 120000, receipt: null },
+      { date: '2025-08-07', type: 'income', title: '드송김대유', desc: '폰새마을', amount: 120000, receipt: null },
+      { date: '2025-07-10', type: 'income', title: '김태헌', desc: '스마트당행', amount: 120000, receipt: null },
+      { date: '2025-07-09', type: 'income', title: '이천용(대명개발)', desc: '폰국민은행', amount: 120000, receipt: null },
+      { date: '2025-07-09', type: 'income', title: '김재홍', desc: '스마트당행', amount: 120000, receipt: null }
     ];
 
-    const INITIAL_LEDGER = [
-      { date: "2025-01-05", title: "이명욱 2025 연회비 납부", amount: 120000, type: "income" },
-      { date: "2025-01-07", title: "강민석 2025 연회비 납부", amount: 120000, type: "income" },
-      { date: "2025-01-10", title: "김지훈 2025 연회비 납부", amount: 120000, type: "income" },
-      { date: "2025-01-12", title: "박수현 2025 연회비 납부", amount: 120000, type: "income" },
-      { date: "2025-01-15", title: "신년 정기총회 회의실 대관 및 다과", amount: 85000, type: "expense" },
-      { date: "2025-01-20", title: "최영호 2025 연회비 납부", amount: 120000, type: "income" },
-      { date: "2025-01-22", title: "정다운 2025 연회비 납부", amount: 120000, type: "income" },
-      { date: "2025-01-25", title: "한상우 2025 연회비 납부", amount: 120000, type: "income" },
-      { date: "2025-01-28", title: "윤서연 2025 연회비 납부", amount: 120000, type: "income" },
-      { date: "2025-02-02", title: "가치연대 현수막 및 홍보물 제작", amount: 48000, type: "expense" },
-      { date: "2025-02-05", title: "오지호 2025 연회비 납부", amount: 120000, type: "income" },
-      { date: "2025-02-10", title: "배현진 2025 연회비 납부", amount: 120000, type: "income" },
-      { date: "2025-02-15", title: "공동체 활성화 특별 찬조금", amount: 400000, type: "income" }
+    // Official 16 Members
+    const OFFICIAL_MEMBERS = [
+      { name: '이명욱', role: '총무', phone: '', paidDues: true, duesAmount: 120000, pin: '1234' },
+      { name: '김주리', role: '전총무/회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { name: '김성관', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { name: '김종복', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { name: '강영아', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { name: '이경희', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { name: '양석진', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { name: '김정훈', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { name: '김일태', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { name: '서윤식', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { name: '강형진', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { name: '성기영', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { name: '김대유', role: '드송/회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { name: '김태헌', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { name: '이천용', role: '대명개발/회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { name: '김재홍', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' }
     ];
 
-    let globalLedger = [];
-    let globalMembers = [];
-    let globalEvents = [];
-    let currentAdmin = null;
-    let deferredPrompt = null;
+    // State
+    let isAdmin = false;
+    let ledgerItems = [];
+    let memberItems = [];
+    let eventItems = [];
+    let currentLedgerFilter = 'all';
 
-    // -------------------------------------------------------------
-    // PWA & 카카오 공유
-    // -------------------------------------------------------------
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const banner = document.getElementById('pwaInstallBanner');
-      if (banner) banner.classList.remove('hidden');
-    });
-
-    async function installPwaApp() {
-      if (!deferredPrompt) {
-        alert("브라우저 메뉴(⋮)에서 [홈 화면에 추가] 또는 [앱 설치]를 눌러주세요.");
-        return;
-      }
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') dismissInstallBanner();
-      deferredPrompt = null;
-    }
-
-    function dismissInstallBanner() {
-      const banner = document.getElementById('pwaInstallBanner');
-      if (banner) banner.classList.add('hidden');
-    }
-
-    async function shareKakaoLink() {
-      const shareData = {
-        title: '가치연대 - 회비 장부 & 모임 일정',
-        text: '가치연대의 투명한 회계 장부와 일정을 확인하세요!',
-        url: window.location.href
-      };
-      if (navigator.share) {
-        try {
-          await navigator.share(shareData);
-        } catch (err) {
-          if (err.name !== 'AbortError') copyUrlToClipboard();
-        }
-      } else {
-        copyUrlToClipboard();
-      }
-    }
-
-    function copyUrlToClipboard() {
-      navigator.clipboard.writeText(window.location.href).then(() => {
-        alert("가치연대 주소가 복사되었습니다!\n카카오톡 단톡방에 붙여넣어 공유하세요.");
-      }).catch(() => {
-        prompt("아래 주소를 복사하세요:", window.location.href);
+    // Image Compression Helper (Squashes mobile captures into ~60KB)
+    window.compressImage = function(file, maxWidth = 1000, quality = 0.7) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+          const img = new Image();
+          img.src = event.target.result;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+        };
+        reader.onerror = reject;
       });
+    };
+
+    // Load Data
+    async function loadAllData() {
+      try {
+        if (!db) {
+          useLocalMockData();
+          return;
+        }
+
+        // 1. Members
+        const memSnap = await getDocs(collection(db, "members"));
+        if (memSnap.empty) {
+          // Auto Seed
+          for (let m of OFFICIAL_MEMBERS) {
+            await addDoc(collection(db, "members"), { ...m, createdAt: new Date().toISOString() });
+          }
+          memberItems = [...OFFICIAL_MEMBERS];
+        } else {
+          memberItems = memSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        }
+
+        // 2. Ledger
+        const ledSnap = await getDocs(collection(db, "ledger"));
+        if (ledSnap.empty) {
+          // Auto Seed
+          for (let l of OFFICIAL_LEDGER) {
+            await addDoc(collection(db, "ledger"), { ...l, createdAt: new Date().toISOString() });
+          }
+          ledgerItems = [...OFFICIAL_LEDGER];
+        } else {
+          ledgerItems = ledSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+          ledgerItems.sort((a,b) => new Date(b.date) - new Date(a.date));
+        }
+
+        // 3. Events
+        const eveSnap = await getDocs(collection(db, "events"));
+        if (eveSnap.empty) {
+          const defaultEvent = {
+            title: "2026년 가치연대 송년 정기모임",
+            date: "2026-12-19T18:30",
+            location: "서귀포시 내 정산 후 공지",
+            desc: "2026년 회계 결산 및 신년 계획 수립",
+            attendees: ["이명욱", "김주리", "성기영"]
+          };
+          await addDoc(collection(db, "events"), { ...defaultEvent, createdAt: new Date().toISOString() });
+          eventItems = [defaultEvent];
+        } else {
+          eventItems = eveSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+          eventItems.sort((a,b) => new Date(a.date) - new Date(b.date));
+        }
+
+      } catch (err) {
+        console.warn("DB fetch failed, fallback to offline state:", err);
+        useLocalMockData();
+      }
+
+      renderAll();
     }
 
-    // -------------------------------------------------------------
-    // 💡 [핵심] 기존 찌꺼기 데이터 완전 삭제 후 160만 원 기준으로 재설정
-    // -------------------------------------------------------------
-    async function resetAndSeedAccurateData() {
-      if (!window.auth || !window.auth.currentUser) {
-        alert("총무(관리자) 로그인 상태에서만 초기화가 가능합니다.");
+    function useLocalMockData() {
+      memberItems = [...OFFICIAL_MEMBERS];
+      ledgerItems = [...OFFICIAL_LEDGER];
+      eventItems = [{
+        id: 'mock-1',
+        title: "2026년 가치연대 송년 정기모임",
+        date: "2026-12-19T18:30",
+        location: "서귀포시 내 정산 후 공지",
+        desc: "2026년 회계 결산 및 신년 계획 수립",
+        attendees: ["이명욱", "김주리", "성기영"]
+      }];
+    }
+
+    // Render Everything
+    function renderAll() {
+      renderSummaryCards();
+      renderRecentHomeFeed();
+      renderEvents();
+      renderLedger();
+      renderMembers();
+    }
+
+    // 1. Home Summary Cards
+    function renderSummaryCards() {
+      let income = 0;
+      let expense = 0;
+
+      ledgerItems.forEach(item => {
+        const amt = Number(item.amount) || 0;
+        if (item.type === 'income') income += amt;
+        else expense += amt;
+      });
+
+      const balance = income - expense;
+
+      document.getElementById('home-total-balance').textContent = balance.toLocaleString();
+      document.getElementById('home-total-income').textContent = `+${income.toLocaleString()}원`;
+      document.getElementById('home-total-expense').textContent = `-${expense.toLocaleString()}원`;
+
+      // Dues Status
+      const totalCount = memberItems.length;
+      const paidCount = memberItems.filter(m => m.paidDues).length;
+      const pct = totalCount > 0 ? ((paidCount / totalCount) * 100).toFixed(1) : 0;
+      document.getElementById('home-dues-status-text').textContent = `${totalCount}명 중 ${paidCount}명 완납 (${pct}%)`;
+
+      // Next Event on Home
+      const nextEvtContainer = document.getElementById('home-next-event-container');
+      if (eventItems.length > 0) {
+        const ev = eventItems[0];
+        const formattedDate = ev.date ? ev.date.replace('T', ' ') : '일정 미정';
+        const attendeesCount = ev.attendees ? ev.attendees.length : 0;
+        nextEvtContainer.innerHTML = `
+          <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-100 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-700">${formattedDate}</span>
+              <span class="text-[11px] font-bold bg-blue-600 text-white px-2.5 py-0.5 rounded-full shadow-sm">참석 ${attendeesCount}명</span>
+            </div>
+            <div class="text-sm font-extrabold text-slate-900">${ev.title}</div>
+            <div class="text-xs text-slate-500 flex items-center gap-1">
+              <i class="fa-solid fa-location-dot text-slate-400"></i>
+              <span>${ev.location || '장소 미정'}</span>
+            </div>
+          </div>
+        `;
+      } else {
+        nextEvtContainer.innerHTML = `<div class="text-xs text-slate-400 py-3 text-center">예정된 일정이 없습니다.</div>`;
+      }
+    }
+
+    // 2. Recent Ledger on Home
+    function renderRecentHomeFeed() {
+      const container = document.getElementById('home-recent-ledger');
+      const recent = ledgerItems.slice(0, 5);
+      if (recent.length === 0) {
+        container.innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">등록된 내역이 없습니다.</div>';
         return;
       }
 
-      const warning = "⚠️ [주의] 기존 데이터 완전 초기화\n\n"
-        + "중복으로 불어난 기존 장부 및 회원 데이터를 모두 지우고,\n"
-        + "입금 총액 1,600,000원(연회비 10명 + 찬조금) 기준 데이터로 재설정하시겠습니까?";
+      container.innerHTML = recent.map(item => {
+        const isIncome = item.type === 'income';
+        const amtStr = (isIncome ? '+' : '-') + Number(item.amount).toLocaleString() + '원';
+        const amtColor = isIncome ? 'text-blue-600 font-extrabold' : 'text-rose-600 font-extrabold';
+        const badgeBg = isIncome ? 'bg-blue-50 text-blue-700' : 'bg-rose-50 text-rose-700';
+        const badgeLabel = isIncome ? '연회비' : '후원지출';
 
-      if (!confirm(warning)) return;
-      if (!confirm("정말 실행하시겠습니까? 데이터가 초기화됩니다.")) return;
+        // 영수증 보기 버튼 (사진 첨부된 경우)
+        const receiptBtn = item.receipt ? `
+          <button onclick="openReceiptModal('${item.id || ''}', '${item.title}', '${item.receipt}')" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[10px] ml-1">
+            <i class="fa-solid fa-receipt text-[10px]"></i> 영수증
+          </button>
+        ` : '';
+
+        return `
+          <div class="py-3 flex items-center justify-between">
+            <div class="space-y-0.5">
+              <div class="text-xs font-bold text-slate-900 flex items-center">
+                <span>${item.title}</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded ml-1.5 font-medium ${badgeBg}">${badgeLabel}</span>
+                ${receiptBtn}
+              </div>
+              <div class="text-[11px] text-slate-400">
+                ${item.date} | ${item.desc || '적요 없음'}
+              </div>
+            </div>
+            <div class="text-sm tracking-tight ${amtColor}">
+              ${amtStr}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 3. Render Events Tab
+    window.renderEvents = function() {
+      const list = document.getElementById('events-list');
+      if (eventItems.length === 0) {
+        list.innerHTML = '<div class="text-xs text-slate-400 py-10 text-center bg-white rounded-2xl border border-slate-200">등록된 일정이 없습니다.</div>';
+        return;
+      }
+
+      list.innerHTML = eventItems.map(ev => {
+        const attendees = ev.attendees || [];
+        const attendeesTags = attendees.map(name => `<span class="bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-bold">${name}</span>`).join(' ');
+        const dateStr = ev.date ? ev.date.replace('T', ' ') : '';
+
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-blue-600">${dateStr}</span>
+              <span class="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">참석자 ${attendees.length}명</span>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-slate-900 text-sm">${ev.title}</h4>
+              <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                <i class="fa-solid fa-location-dot text-slate-400"></i> ${ev.location}
+              </p>
+              ${ev.desc ? `<p class="text-xs text-slate-600 mt-2 bg-slate-50 p-2 rounded-xl">${ev.desc}</p>` : ''}
+            </div>
+
+            <!-- Attendees list -->
+            <div class="pt-2 border-t border-slate-100">
+              <div class="text-[11px] font-bold text-slate-400 mb-1.5">참석 명단</div>
+              <div class="flex flex-wrap gap-1">
+                ${attendeesTags || '<span class="text-[11px] text-slate-400">아직 참석 투표가 없습니다.</span>'}
+              </div>
+            </div>
+
+            <!-- RSVP Action -->
+            <div class="pt-2 flex items-center justify-between gap-2">
+              <div class="flex gap-1.5">
+                <button onclick="voteAttendance('${ev.id}', true)" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-xl font-bold transition">
+                  <i class="fa-solid fa-check mr-1"></i>참석 투표
+                </button>
+                <button onclick="voteAttendance('${ev.id}', false)" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs px-2.5 py-1.5 rounded-xl font-bold transition">
+                  불참
+                </button>
+              </div>
+              ${isAdmin ? `
+                <div class="flex items-center gap-1">
+                  <button onclick="editEvent('${ev.id}')" class="text-slate-400 hover:text-blue-600 p-1.5 text-xs"><i class="fa-solid fa-pen"></i></button>
+                  <button onclick="deleteEvent('${ev.id}')" class="text-slate-400 hover:text-rose-600 p-1.5 text-xs"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    // 4. Render Ledger Tab
+    window.renderLedger = function() {
+      const list = document.getElementById('ledger-list');
+      let filtered = ledgerItems;
+      if (currentLedgerFilter !== 'all') {
+        filtered = ledgerItems.filter(i => i.type === currentLedgerFilter);
+      }
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="text-xs text-slate-400 py-10 text-center bg-white rounded-2xl border border-slate-200">해당 내역이 없습니다.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => {
+        const isIncome = item.type === 'income';
+        const amtStr = (isIncome ? '+' : '-') + Number(item.amount).toLocaleString() + '원';
+        const amtColor = isIncome ? 'text-blue-600' : 'text-rose-600';
+        const iconBg = isIncome ? 'bg-blue-50 text-blue-600' : 'bg-rose-50 text-rose-600';
+        const icon = isIncome ? 'fa-arrow-down' : 'fa-arrow-up';
+
+        // 영수증 썸네일/보기 버튼
+        const receiptBadge = item.receipt ? `
+          <button onclick="openReceiptModal('${item.id || ''}', '${item.title}', '${item.receipt}')" class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[10px] font-bold hover:bg-blue-200 transition">
+            <i class="fa-solid fa-receipt"></i> 영수증 원본 보기
+          </button>
+        ` : '';
+
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl ${iconBg} flex items-center justify-center font-bold text-sm">
+                <i class="fa-solid ${icon}"></i>
+              </div>
+              <div>
+                <div class="font-extrabold text-xs text-slate-900">${item.title}</div>
+                <div class="text-[11px] text-slate-400">${item.date} | ${item.desc || '적요 없음'}</div>
+                ${receiptBadge}
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="font-extrabold text-sm tracking-tight ${amtColor}">${amtStr}</div>
+              ${isAdmin ? `
+                <div class="flex items-center justify-end gap-1.5 mt-1">
+                  <button onclick="editLedger('${item.id}')" class="text-slate-400 hover:text-blue-600 text-[11px]"><i class="fa-solid fa-pen"></i></button>
+                  <button onclick="deleteLedger('${item.id}')" class="text-slate-400 hover:text-rose-600 text-[11px]"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    // 5. Render Members Tab
+    window.renderMembers = function() {
+      const list = document.getElementById('members-list');
+      const search = document.getElementById('memberSearchInput').value.trim().toLowerCase();
+
+      let filtered = memberItems;
+      if (search) {
+        filtered = memberItems.filter(m => 
+          (m.name && m.name.toLowerCase().includes(search)) || 
+          (m.phone && m.phone.includes(search)) ||
+          (m.role && m.role.toLowerCase().includes(search))
+        );
+      }
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="text-xs text-slate-400 py-10 text-center bg-white rounded-2xl border border-slate-200">검색된 회원이 없습니다.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(m => {
+        const isPaid = !!m.paidDues;
+        const statusBadge = isPaid 
+          ? `<span class="bg-blue-100 text-blue-700 text-[11px] font-bold px-2 py-0.5 rounded-full">완납 (12만)</span>`
+          : `<span class="bg-slate-100 text-slate-500 text-[11px] font-bold px-2 py-0.5 rounded-full">미납</span>`;
+
+        return `
+          <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-xs text-slate-700">
+                ${m.name ? m.name.substring(0, 1) : '?'}
+              </div>
+              <div>
+                <div class="font-extrabold text-xs text-slate-900 flex items-center gap-1.5">
+                  <span>${m.name}</span>
+                  <span class="text-[10px] text-slate-400 font-normal">(${m.role || '회원'})</span>
+                </div>
+                <div class="text-[11px] text-slate-400">${m.phone ? m.phone : '전화번호 미등록'}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              ${statusBadge}
+              ${isAdmin ? `
+                <button onclick="toggleMemberDues('${m.id}')" title="납부여부 변경" class="text-xs text-slate-400 hover:text-blue-600 px-1 py-1">
+                  <i class="fa-solid fa-arrows-rotate"></i>
+                </button>
+                <button onclick="deleteMember('${m.id}')" title="회원 삭제" class="text-xs text-slate-400 hover:text-rose-600 px-1 py-1">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    // Filter Switch
+    window.filterLedger = function(type) {
+      currentLedgerFilter = type;
+      ['all', 'income', 'expense'].forEach(t => {
+        const btn = document.getElementById(`flt-${t}`);
+        if (t === type) {
+          btn.className = "px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white shadow-sm";
+        } else {
+          btn.className = "px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200";
+        }
+      });
+      renderLedger();
+    };
+
+    // Tab Switching
+    window.switchTab = function(tab) {
+      ['home', 'events', 'ledger', 'members'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.className = "py-3 text-slate-500 border-b-2 border-transparent transition-colors";
+      });
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-btn-${tab}`);
+      activeBtn.className = "py-3 text-blue-600 border-b-2 border-blue-600 transition-colors";
+    };
+
+    // Admin Auth
+    window.toggleAdminAuth = function() {
+      if (isAdmin) {
+        isAdmin = false;
+        updateAdminUI();
+        alert("총무 모드에서 로그아웃되었습니다.");
+      } else {
+        const pin = prompt("총무 관리자 4자리 비밀번호를 입력하세요:", "");
+        if (pin === "1234") {
+          isAdmin = true;
+          updateAdminUI();
+          alert("총무(관리자) 인증 완료! 이제 수정/등록/영수증 첨부가 가능합니다.");
+        } else if (pin !== null) {
+          alert("비밀번호가 일치하지 않습니다.");
+        }
+      }
+    };
+
+    function updateAdminUI() {
+      const banner = document.getElementById('adminBanner');
+      const authBtn = document.getElementById('adminAuthBtn');
+      const addLedgerBtn = document.getElementById('adminAddLedgerBtn');
+      const addEventBtn = document.getElementById('adminAddEventBtn');
+
+      if (isAdmin) {
+        banner.classList.remove('hidden');
+        authBtn.innerHTML = '<i class="fa-solid fa-unlock text-[10px]"></i><span>로그아웃</span>';
+        authBtn.classList.replace('text-slate-600', 'text-amber-600');
+        addLedgerBtn.classList.remove('hidden');
+        addEventBtn.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+        authBtn.innerHTML = '<i class="fa-solid fa-lock text-[10px]"></i><span>총무인증</span>';
+        authBtn.classList.replace('text-amber-600', 'text-slate-600');
+        addLedgerBtn.classList.add('hidden');
+        addEventBtn.classList.add('hidden');
+      }
+      renderAll();
+    }
+
+    // ================= 영수증 처리 (LIGHTBOX & COMPRESSION) =================
+
+    // 영수증 뷰어 열기
+    window.openReceiptModal = function(id, title, imgBase64) {
+      if (!imgBase64) return alert("등록된 영수증 이미지가 없습니다.");
+      document.getElementById('receiptModalTitle').textContent = `영수증 증빙: ${title}`;
+      document.getElementById('receiptModalDesc').textContent = title;
+      document.getElementById('receiptModalImg').src = imgBase64;
+      document.getElementById('receiptModal').classList.remove('hidden');
+    };
+
+    window.closeReceiptModal = function() {
+      document.getElementById('receiptModal').classList.add('hidden');
+      document.getElementById('receiptModalImg').src = "";
+    };
+
+    window.downloadReceiptImg = function() {
+      const src = document.getElementById('receiptModalImg').src;
+      if (!src) return;
+      const a = document.createElement('a');
+      a.href = src;
+      a.download = `가치연대_영수증_${new Date().toISOString().slice(0,10)}.jpg`;
+      a.click();
+    };
+
+    // 사진 파일 선택 시 자동 압축 및 미리보기 생성
+    window.handleReceiptFileSelect = async function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
 
       try {
-        showLoading(true);
+        // 초경량 압축 (가로폭 1000px, 퀄리티 0.7 => 약 50KB 용량)
+        const compressedBase64 = await window.compressImage(file, 1000, 0.7);
+        document.getElementById('ledgerReceiptBase64').value = compressedBase64;
+        document.getElementById('receiptPreviewImg').src = compressedBase64;
+        document.getElementById('receiptPreviewContainer').classList.remove('hidden');
+      } catch (err) {
+        alert("사진을 불러오는 중 오류가 발생했습니다: " + err.message);
+      }
+    };
 
+    window.removeSelectedReceipt = function() {
+      document.getElementById('ledgerReceiptInput').value = "";
+      document.getElementById('ledgerReceiptBase64').value = "";
+      document.getElementById('receiptPreviewImg').src = "";
+      document.getElementById('receiptPreviewContainer').classList.add('hidden');
+    };
+
+    // ================= CRUD ACTIONS =================
+
+    // 1. Ledger CRUD
+    window.openLedgerModal = function(editItem = null) {
+      if (!isAdmin) return alert("총무 권한이 필요합니다.");
+      document.getElementById('ledgerForm').reset();
+      window.removeSelectedReceipt();
+
+      if (editItem) {
+        document.getElementById('ledgerModalTitle').textContent = "입출금 내역 수정";
+        document.getElementById('ledgerEditId').value = editItem.id;
+        document.getElementById('ledgerDate').value = editItem.date;
+        document.getElementById('ledgerAmount').value = editItem.amount;
+        document.getElementById('ledgerTitle').value = editItem.title;
+        document.getElementById('ledgerDesc').value = editItem.desc || "";
+        window.setLedgerType(editItem.type);
+        if (editItem.receipt) {
+          document.getElementById('ledgerReceiptBase64').value = editItem.receipt;
+          document.getElementById('receiptPreviewImg').src = editItem.receipt;
+          document.getElementById('receiptPreviewContainer').classList.remove('hidden');
+        }
+      } else {
+        document.getElementById('ledgerModalTitle').textContent = "회비 / 지출 내역 등록";
+        document.getElementById('ledgerEditId').value = "";
+        document.getElementById('ledgerDate').value = new Date().toISOString().slice(0,10);
+        window.setLedgerType('income');
+      }
+
+      document.getElementById('ledgerModal').classList.remove('hidden');
+    };
+
+    window.closeLedgerModal = function() {
+      document.getElementById('ledgerModal').classList.add('hidden');
+    };
+
+    window.setLedgerType = function(type) {
+      document.getElementById('ledgerType').value = type;
+      const btnIn = document.getElementById('btn-type-income');
+      const btnEx = document.getElementById('btn-type-expense');
+      if (type === 'income') {
+        btnIn.className = "py-2.5 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 font-extrabold";
+        btnEx.className = "py-2.5 rounded-xl border-2 border-slate-200 text-slate-600 font-extrabold";
+      } else {
+        btnIn.className = "py-2.5 rounded-xl border-2 border-slate-200 text-slate-600 font-extrabold";
+        btnEx.className = "py-2.5 rounded-xl border-2 border-rose-600 bg-rose-50 text-rose-700 font-extrabold";
+      }
+    };
+
+    window.handleSaveLedger = async function(e) {
+      e.preventDefault();
+      const id = document.getElementById('ledgerEditId').value;
+      const type = document.getElementById('ledgerType').value;
+      const date = document.getElementById('ledgerDate').value;
+      const amount = Number(document.getElementById('ledgerAmount').value);
+      const title = document.getElementById('ledgerTitle').value.trim();
+      const desc = document.getElementById('ledgerDesc').value.trim();
+      const receipt = document.getElementById('ledgerReceiptBase64').value || null;
+
+      const data = { type, date, amount, title, desc, receipt, updatedAt: new Date().toISOString() };
+
+      if (db) {
+        if (id) {
+          await updateDoc(doc(db, "ledger", id), data);
+        } else {
+          await addDoc(collection(db, "ledger"), { ...data, createdAt: new Date().toISOString() });
+        }
+      } else {
+        if (id) {
+          const idx = ledgerItems.findIndex(i => i.id === id);
+          if (idx !== -1) ledgerItems[idx] = { id, ...data };
+        } else {
+          ledgerItems.unshift({ id: 'local-' + Date.now(), ...data });
+        }
+      }
+
+      closeLedgerModal();
+      await loadAllData();
+      alert("장부 내역 및 영수증이 성공적으로 저장되었습니다!");
+    };
+
+    window.editLedger = function(id) {
+      const item = ledgerItems.find(i => i.id === id);
+      if (item) openLedgerModal(item);
+    };
+
+    window.deleteLedger = async function(id) {
+      if (!confirm("이 거래 내역을 삭제하시겠습니까?")) return;
+      if (db && id && !id.startsWith('local-')) {
+        await deleteDoc(doc(db, "ledger", id));
+      } else {
+        ledgerItems = ledgerItems.filter(i => i.id !== id);
+      }
+      await loadAllData();
+    };
+
+    // 2. Events RSVP & CRUD
+    window.voteAttendance = async function(eventId, willAttend) {
+      const userName = prompt("본인 성함을 입력해 주세요:", "");
+      if (!userName || !userName.trim()) return;
+      const name = userName.trim();
+
+      const ev = eventItems.find(e => e.id === eventId);
+      if (!ev) return;
+      let attendees = ev.attendees ? [...ev.attendees] : [];
+
+      if (willAttend) {
+        if (!attendees.includes(name)) attendees.push(name);
+      } else {
+        attendees = attendees.filter(n => n !== name);
+      }
+
+      if (db && eventId && !eventId.startsWith('mock-')) {
+        await updateDoc(doc(db, "events", eventId), { attendees });
+      } else {
+        ev.attendees = attendees;
+      }
+
+      await loadAllData();
+      alert(willAttend ? `${name}님, 참석 투표가 완료되었습니다!` : `${name}님, 불참으로 처리되었습니다.`);
+    };
+
+    window.openEventModal = function(editItem = null) {
+      if (!isAdmin) return alert("총무 권한 필요");
+      document.getElementById('eventForm').reset();
+      if (editItem) {
+        document.getElementById('eventModalTitle').textContent = "일정 수정";
+        document.getElementById('eventEditId').value = editItem.id;
+        document.getElementById('eventTitle').value = editItem.title;
+        document.getElementById('eventDate').value = editItem.date;
+        document.getElementById('eventLocation').value = editItem.location;
+        document.getElementById('eventDesc').value = editItem.desc || "";
+      } else {
+        document.getElementById('eventModalTitle').textContent = "행사 일정 등록";
+        document.getElementById('eventEditId').value = "";
+      }
+      document.getElementById('eventModal').classList.remove('hidden');
+    };
+
+    window.closeEventModal = function() {
+      document.getElementById('eventModal').classList.add('hidden');
+    };
+
+    window.handleSaveEvent = async function(e) {
+      e.preventDefault();
+      const id = document.getElementById('eventEditId').value;
+      const title = document.getElementById('eventTitle').value.trim();
+      const date = document.getElementById('eventDate').value;
+      const location = document.getElementById('eventLocation').value.trim();
+      const desc = document.getElementById('eventDesc').value.trim();
+
+      const payload = { title, date, location, desc, updatedAt: new Date().toISOString() };
+
+      if (db) {
+        if (id) {
+          await updateDoc(doc(db, "events", id), payload);
+        } else {
+          await addDoc(collection(db, "events"), { ...payload, attendees: [], createdAt: new Date().toISOString() });
+        }
+      } else {
+        if (id) {
+          const idx = eventItems.findIndex(i => i.id === id);
+          if (idx !== -1) eventItems[idx] = { ...eventItems[idx], ...payload };
+        } else {
+          eventItems.unshift({ id: 'mock-' + Date.now(), attendees: [], ...payload });
+        }
+      }
+      closeEventModal();
+      await loadAllData();
+    };
+
+    window.editEvent = function(id) {
+      const ev = eventItems.find(e => e.id === id);
+      if (ev) openEventModal(ev);
+    };
+
+    window.deleteEvent = async function(id) {
+      if (!confirm("일정을 삭제하시겠습니까?")) return;
+      if (db && id && !id.startsWith('mock-')) {
+        await deleteDoc(doc(db, "events", id));
+      } else {
+        eventItems = eventItems.filter(e => e.id !== id);
+      }
+      await loadAllData();
+    };
+
+    // 3. Member Self Edit & Admin Toggle
+    window.openMemberSelfModal = function() {
+      document.getElementById('memberSelfForm').reset();
+      document.getElementById('memberSelfModal').classList.remove('hidden');
+    };
+
+    window.closeMemberSelfModal = function() {
+      document.getElementById('memberSelfModal').classList.add('hidden');
+    };
+
+    window.handleSaveMemberSelf = async function(e) {
+      e.preventDefault();
+      const name = document.getElementById('selfName').value.trim();
+      const phone = document.getElementById('selfPhone').value.trim();
+      const role = document.getElementById('selfRole').value.trim() || '회원';
+      const pin = document.getElementById('selfPin').value.trim();
+
+      const existing = memberItems.find(m => m.name === name);
+      if (existing) {
+        // PIN check
+        if (existing.pin && existing.pin !== pin) {
+          return alert("보안 PIN 번호가 일치하지 않습니다.");
+        }
+        if (db && existing.id) {
+          await updateDoc(doc(db, "members", existing.id), { phone, role, pin });
+        } else {
+          existing.phone = phone;
+          existing.role = role;
+          existing.pin = pin;
+        }
+        alert(`${name}님의 정보가 수정되었습니다.`);
+      } else {
+        const newMem = { name, phone, role, pin, paidDues: false, duesAmount: 120000, createdAt: new Date().toISOString() };
+        if (db) {
+          await addDoc(collection(db, "members"), newMem);
+        } else {
+          memberItems.push({ id: 'mem-' + Date.now(), ...newMem });
+        }
+        alert(`${name}님, 회원 등록이 완료되었습니다!`);
+      }
+
+      closeMemberSelfModal();
+      await loadAllData();
+    };
+
+    window.toggleMemberDues = async function(id) {
+      const m = memberItems.find(x => x.id === id);
+      if (!m) return;
+      const nextPaid = !m.paidDues;
+      if (db && id) {
+        await updateDoc(doc(db, "members", id), { paidDues: nextPaid });
+      } else {
+        m.paidDues = nextPaid;
+      }
+      await loadAllData();
+    };
+
+    window.deleteMember = async function(id) {
+      if (!confirm("회원을 삭제하시겠습니까?")) return;
+      if (db && id) {
+        await deleteDoc(doc(db, "members", id));
+      } else {
+        memberItems = memberItems.filter(m => m.id !== id);
+      }
+      await loadAllData();
+    };
+
+    // 4. Official Report Reset Button (데이터 꼬임 완전 초기화)
+    window.resetToOfficialReportData = async function() {
+      if (!isAdmin) return alert("총무 로그인 필요");
+      if (!confirm("⚠️ 주의: 공식 은행 정산서(수입 15건 180만원, 지출 1건 20만원, 잔액 160만원) 내역으로 전체 데이터베이스를 깔끔히 초기화하시겠습니까?")) return;
+
+      if (!db) return alert("데이터베이스 연결 실패");
+
+      try {
         const [memSnap, ledSnap] = await Promise.all([
           getDocs(collection(db, "members")),
           getDocs(collection(db, "ledger"))
         ]);
 
-        const deletePromises = [];
-        memSnap.forEach(d => deletePromises.push(deleteDoc(doc(db, "members", d.id))));
-        ledSnap.forEach(d => deletePromises.push(deleteDoc(doc(db, "ledger", d.id))));
-        await Promise.all(deletePromises);
-
-        const now = new Date().toISOString();
-        const insertPromises = [];
-
-        INITIAL_MEMBERS.forEach(m => {
-          insertPromises.push(addDoc(collection(db, "members"), { ...m, createdAt: now }));
-        });
-
-        INITIAL_LEDGER.forEach(l => {
-          insertPromises.push(addDoc(collection(db, "ledger"), { ...l, createdAt: now }));
-        });
-
-        await Promise.all(insertPromises);
-        showLoading(false);
-
-        alert("✅ 초기화 완료!\n총 수입 1,600,000원 기준으로 깔끔하게 복구되었습니다.");
-        await loadAllData();
-
-      } catch (err) {
-        showLoading(false);
-        console.error("초기화 오류:", err);
-        alert("초기화 중 오류가 발생했습니다: " + err.message);
-      }
-    }
-
-    // -------------------------------------------------------------
-    // 데이터 불러오기 & 화면 렌더링
-    // -------------------------------------------------------------
-    async function loadAllData() {
-      try {
-        const [ledSnap, memSnap, evtSnap] = await Promise.all([
-          getDocs(collection(db, "ledger")),
-          getDocs(collection(db, "members")),
-          getDocs(collection(db, "events"))
+        await Promise.all([
+          ...memSnap.docs.map(d => deleteDoc(doc(db, "members", d.id))),
+          ...ledSnap.docs.map(d => deleteDoc(doc(db, "ledger", d.id)))
         ]);
 
-        globalLedger = [];
-        ledSnap.forEach(d => globalLedger.push({ id: d.id, ...d.data() }));
-        globalLedger.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        const now = new Date().toISOString();
+        await Promise.all([
+          ...OFFICIAL_MEMBERS.map(m => addDoc(collection(db, "members"), { ...m, createdAt: now })),
+          ...OFFICIAL_LEDGER.map(l => addDoc(collection(db, "ledger"), { ...l, createdAt: now }))
+        ]);
 
-        globalMembers = [];
-        memSnap.forEach(d => globalMembers.push({ id: d.id, ...d.data() }));
-        globalMembers.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-
-        globalEvents = [];
-        evtSnap.forEach(d => globalEvents.push({ id: d.id, ...d.data() }));
-        globalEvents.sort((a, b) => (a.dateTime || "").localeCompare(b.dateTime || ""));
-
-        renderLedger();
-        renderMembers();
-        renderEvents();
-        updateMyStatusButton();
-      } catch (err) {
-        console.error("데이터 동기화 오류:", err);
+        alert("공식 정산서 데이터로 동기화 완료!");
+        await loadAllData();
+      } catch (e) {
+        alert("초기화 중 오류: " + e.message);
       }
-    }
+    };
 
-    function renderLedger() {
-      const listEl = document.getElementById('ledgerList');
-      document.getElementById('ledgerCountLabel').textContent = `총 ${globalLedger.length}건의 입출금 내역`;
-
-      if (globalLedger.length === 0) {
-        listEl.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs">등록된 장부 내역이 없습니다. [데이터 초기화]를 실행해주세요.</div>`;
-        document.getElementById('summary-income').textContent = '0원';
-        document.getElementById('summary-expense').textContent = '0원';
-        document.getElementById('summary-balance').textContent = '0원';
-        return;
-      }
-
-      let totalIncome = 0;
-      let totalExpense = 0;
-      let html = '';
-
-      globalLedger.forEach(item => {
-        const isInc = item.type === 'income';
-        const amt = Number(item.amount) || 0;
-        if (isInc) totalIncome += amt;
-        else totalExpense += amt;
-
-        html += `
-          <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold ${isInc ? 'bg-slate-100 text-slate-800' : 'bg-rose-50 text-rose-600'}">
-                <i class="fa-solid ${isInc ? 'fa-arrow-down' : 'fa-arrow-up'}"></i>
-              </div>
-              <div>
-                <div class="text-xs font-bold text-slate-800">${escapeHtml(item.title || item.description || '')}</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">${item.date || ''}</div>
-              </div>
-            </div>
-            <div class="text-right flex items-center gap-2">
-              <span class="text-xs font-bold ${isInc ? 'text-slate-900' : 'text-rose-600'}">
-                ${isInc ? '+' : '-'}${amt.toLocaleString()}원
-              </span>
-              ${currentAdmin ? `
-                <button onclick="deleteLedgerItem('${item.id}')" title="삭제" class="text-slate-300 hover:text-rose-500 p-1 text-xs">
-                  <i class="fa-regular fa-trash-can"></i>
-                </button>
-              ` : ''}
-            </div>
-          </div>
-        `;
+    // 5. Kakao Notice Copy
+    window.copyKakaoNotice = function() {
+      let income = 0, expense = 0;
+      ledgerItems.forEach(i => {
+        if (i.type === 'income') income += Number(i.amount);
+        else expense += Number(i.amount);
       });
+      const balance = income - expense;
+      const totalCount = memberItems.length;
+      const paidCount = memberItems.filter(m => m.paidDues).length;
 
-      listEl.innerHTML = html;
-      const balance = totalIncome - totalExpense;
-      document.getElementById('summary-income').textContent = totalIncome.toLocaleString() + '원';
-      document.getElementById('summary-expense').textContent = totalExpense.toLocaleString() + '원';
-      document.getElementById('summary-balance').textContent = balance.toLocaleString() + '원';
-    }
+      const text = `[가치연대 회계 및 일정 공지]\n\n` +
+        `■ 현재 통장 잔액: ${balance.toLocaleString()}원\n` +
+        `■ 총 수입: +${income.toLocaleString()}원\n` +
+        `■ 총 지출: -${expense.toLocaleString()}원\n` +
+        `■ 연회비 납부 현황: ${totalCount}명 중 ${paidCount}명 납부 완료\n\n` +
+        `※ 실물 영수증 증빙 및 상세 일정 확인:\n` +
+        window.location.href;
 
-    function renderMembers() {
-      const listEl = document.getElementById('membersList');
-      document.getElementById('totalMemberCount').textContent = globalMembers.length;
-      document.getElementById('paidMemberCount').textContent = globalMembers.filter(m => m.paid).length;
-
-      if (globalMembers.length === 0) {
-        listEl.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs">등록된 회원이 없습니다. 상단에서 등록해주세요.</div>`;
-        return;
-      }
-
-      let html = '';
-      const myId = localStorage.getItem('gachi_my_member_id');
-
-      globalMembers.forEach(m => {
-        const isMe = (m.id === myId);
-        html += `
-          <div class="bg-white p-3 rounded-xl border ${isMe ? 'border-slate-800 ring-1 ring-slate-800' : 'border-slate-200'} shadow-xs flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold text-xs text-slate-700">
-                ${m.name ? m.name.substring(0, 1) : '?'}
-              </div>
-              <div>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-xs font-bold text-slate-900">${escapeHtml(m.name)}</span>
-                  ${m.role ? `<span class="text-[10px] px-1.5 py-0.2 bg-slate-100 text-slate-600 rounded font-medium">${escapeHtml(m.role)}</span>` : ''}
-                  ${isMe ? `<span class="text-[9px] px-1 bg-slate-900 text-white rounded font-bold">내 정보</span>` : ''}
-                </div>
-                <div class="text-[11px] text-slate-400 mt-0.5">${formatPhone(m.phone)}</div>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <button onclick="${currentAdmin ? `toggleMemberPaid('${m.id}', ${!m.paid})` : 'void(0)'}" 
-                class="px-2.5 py-1 rounded-full text-xs font-bold transition flex items-center gap-1 ${
-                  m.paid ? 'bg-slate-100 text-slate-900 border border-slate-300' : 'bg-slate-50 text-slate-400 border border-slate-200'
-                } ${currentAdmin ? 'hover:opacity-80 cursor-pointer' : 'cursor-default'}">
-                <i class="fa-solid ${m.paid ? 'fa-circle-check' : 'fa-circle-xmark'}"></i>
-                <span>${m.paid ? '완납' : '미납'}</span>
-              </button>
-
-              ${isMe ? `
-                <button onclick="openMyRegistrationModal()" class="text-xs px-2 py-1 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-md">수정</button>
-              ` : ''}
-
-              ${currentAdmin && !isMe ? `
-                <button onclick="adminDeleteMember('${m.id}', '${m.name}')" class="text-slate-300 hover:text-rose-500 p-1 text-xs">
-                  <i class="fa-regular fa-trash-can"></i>
-                </button>
-              ` : ''}
-            </div>
-          </div>
-        `;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("카카오톡 공지문이 복사되었습니다! 단체 카톡방에 붙여넣기 하세요.");
       });
+    };
 
-      listEl.innerHTML = html;
-    }
-
-    function renderEvents() {
-      const listEl = document.getElementById('eventsList');
-      if (globalEvents.length === 0) {
-        listEl.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs">현재 예정된 모임 일정이 없습니다.</div>`;
-        return;
+    // 6. Web Share API
+    window.shareKakaoLink = function() {
+      if (navigator.share) {
+        navigator.share({
+          title: "가치연대 투명 장부 & 모임 관리",
+          text: "가치연대 회비 현황, 영수증 증빙 및 모임 일정을 확인하세요.",
+          url: window.location.href
+        }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(window.location.href);
+        alert("가치연대 링크가 복사되었습니다!");
       }
+    };
 
-      const myId = localStorage.getItem('gachi_my_member_id');
-      let html = '';
-
-      globalEvents.forEach(evt => {
-        const attendees = evt.attendees || {};
-        const attendList = [];
-        const absentList = [];
-
-        Object.entries(attendees).forEach(([id, val]) => {
-          if (val.status === 'yes') attendList.push(val.name);
-          if (val.status === 'no') absentList.push(val.name);
-        });
-
-        const myVote = myId && attendees[myId] ? attendees[myId].status : null;
-
-        html += `
-          <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3 shadow-xs">
-            <div class="flex items-start justify-between">
-              <div>
-                <span class="text-[10px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">모임 일정</span>
-                <h4 class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(evt.title)}</h4>
-                <div class="text-xs text-slate-500 mt-1 flex flex-col gap-0.5">
-                  <div class="flex items-center gap-1.5"><i class="fa-regular fa-clock w-3.5 text-slate-400"></i> ${formatDateTime(evt.dateTime)}</div>
-                  <div class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot w-3.5 text-slate-400"></i> ${escapeHtml(evt.location)}</div>
-                </div>
-              </div>
-              ${currentAdmin ? `
-                <button onclick="deleteEventItem('${evt.id}')" class="text-slate-300 hover:text-rose-500 p-1 text-xs">
-                  <i class="fa-regular fa-trash-can"></i>
-                </button>
-              ` : ''}
-            </div>
-
-            ${evt.desc ? `<p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg">${escapeHtml(evt.desc)}</p>` : ''}
-
-            <div class="border-t pt-2.5 flex items-center justify-between">
-              <span class="text-[11px] font-semibold text-slate-500">참석 여부 투표</span>
-              <div class="flex gap-1.5">
-                <button onclick="voteEvent('${evt.id}', 'yes')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
-                  myVote === 'yes' ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }">
-                  <i class="fa-regular fa-circle-check"></i> 참석 (${attendList.length})
-                </button>
-                <button onclick="voteEvent('${evt.id}', 'no')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
-                  myVote === 'no' ? 'bg-rose-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }">
-                  <i class="fa-regular fa-circle-xmark"></i> 불참 (${absentList.length})
-                </button>
-              </div>
-            </div>
-
-            <div class="text-[11px] text-slate-500 space-y-1">
-              <div><strong class="text-slate-700">참석 (${attendList.length}명):</strong> ${attendList.length ? attendList.join(', ') : '아직 없음'}</div>
-              ${absentList.length ? `<div><strong class="text-slate-400">불참:</strong> ${absentList.join(', ')}</div>` : ''}
-            </div>
-          </div>
-        `;
+    // 7. CSV Exports
+    window.exportLedgerCSV = function() {
+      let csv = "\uFEFF일자,구분,항목,적요,금액(원),영수증첨부여부\n";
+      ledgerItems.forEach(i => {
+        csv += `"${i.date}","${i.type === 'income' ? '수입' : '지출'}","${i.title}","${i.desc || ''}",${i.amount},"${i.receipt ? '첨부됨' : '없음'}"\n`;
       });
+      downloadBlob(csv, `가치연대_회계장부_${new Date().toISOString().slice(0,10)}.csv`);
+    };
 
-      listEl.innerHTML = html;
+    window.exportMembersCSV = function() {
+      let csv = "\uFEFF이름,직함,전화번호,연회비납부여부\n";
+      memberItems.forEach(m => {
+        csv += `"${m.name}","${m.role || '회원'}","${m.phone || ''}","${m.paidDues ? '완납' : '미납'}"\n`;
+      });
+      downloadBlob(csv, `가치연대_회원명부_${new Date().toISOString().slice(0,10)}.csv`);
+    };
+
+    function downloadBlob(content, filename) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
-    // -------------------------------------------------------------
-    // 관리자 인증
-    // -------------------------------------------------------------
-    function openAdminModal() {
-      document.getElementById('modalAdminLogin').classList.remove('hidden');
-    }
-    function closeAdminModal() {
-      document.getElementById('modalAdminLogin').classList.add('hidden');
-    }
-
-    async function handleAdminLogin(e) {
+    // PWA Install Event for Android
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
-      const em = document.getElementById('adminEmail').value.trim();
-      const pw = document.getElementById('adminPassword').value.trim();
-      try {
-        showLoading(true);
-        await signInWithEmailAndPassword(auth, em, pw);
-        closeAdminModal();
-        alert("총무(관리자) 인증이 완료되었습니다.");
-      } catch (err) {
-        alert("로그인 실패: 이메일 또는 비밀번호를 확인해주세요.");
-      } finally {
-        showLoading(false);
-      }
-    }
-
-    async function handleAdminLogout() {
-      if (confirm("총무 모드에서 로그아웃하시겠습니까?")) {
-        await signOut(auth);
-        alert("로그아웃되었습니다.");
-      }
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      const authInterval = setInterval(() => {
-        if (window.onAuthStateChanged && window.auth) {
-          clearInterval(authInterval);
-          onAuthStateChanged(auth, user => {
-            currentAdmin = user;
-            const loginBtn = document.getElementById('adminLoginBtn');
-            const adminBadge = document.getElementById('adminBadge');
-            const ledgerCtrl = document.getElementById('adminLedgerControls');
-            const noticeHub = document.getElementById('adminNoticeHub');
-            const addEvtBtn = document.getElementById('adminAddEventBtn');
-
-            if (user) {
-              loginBtn.classList.add('hidden');
-              adminBadge.classList.remove('hidden');
-              adminBadge.classList.add('flex');
-              ledgerCtrl.classList.remove('hidden');
-              noticeHub.classList.remove('hidden');
-              addEvtBtn.classList.remove('hidden');
-              addEvtBtn.classList.add('flex');
-            } else {
-              loginBtn.classList.remove('hidden');
-              adminBadge.classList.add('hidden');
-              adminBadge.classList.remove('flex');
-              ledgerCtrl.classList.add('hidden');
-              noticeHub.classList.add('hidden');
-              addEvtBtn.classList.add('hidden');
-              addEvtBtn.classList.remove('flex');
-            }
-            loadAllData();
-          });
-        }
-      }, 50);
-
-      const today = new Date().toISOString().split('T')[0];
-      const lDate = document.getElementById('ledgerDate');
-      if (lDate) lDate.value = today;
+      deferredPrompt = e;
+      const banner = document.getElementById('pwaBanner');
+      if (banner) banner.classList.remove('hidden');
     });
 
-    // -------------------------------------------------------------
-    // 회원 등록/수정/탈퇴
-    // -------------------------------------------------------------
-    function updateMyStatusButton() {
-      const myId = localStorage.getItem('gachi_my_member_id');
-      const btnLabel = document.getElementById('myMemberBtnLabel');
-      const found = globalMembers.find(m => m.id === myId);
-      if (found) {
-        btnLabel.textContent = `내 정보 (${found.name})`;
-      } else {
-        btnLabel.textContent = "신규 회원 등록";
+    document.getElementById('pwaInstallBtn')?.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById('pwaBanner').classList.add('hidden');
       }
-    }
+    });
 
-    function openMyRegistrationModal() {
-      const myId = localStorage.getItem('gachi_my_member_id');
-      const found = globalMembers.find(m => m.id === myId);
+    // Initial Start
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAllData();
+    });
 
-      const titleEl = document.getElementById('memberModalTitle');
-      const formIdEl = document.getElementById('memberFormId');
-      const nameEl = document.getElementById('memberFormName');
-      const phoneEl = document.getElementById('memberFormPhone');
-      const roleEl = document.getElementById('memberFormRole');
-      const pinEl = document.getElementById('memberFormPin');
-      const withdrawSec = document.getElementById('memberWithdrawSection');
-
-      if (found) {
-        titleEl.textContent = "내 회원 정보 수정";
-        formIdEl.value = found.id;
-        nameEl.value = found.name || '';
-        phoneEl.value = found.phone || '';
-        roleEl.value = found.role || '';
-        pinEl.value = '';
-        withdrawSec.classList.remove('hidden');
-      } else {
-        titleEl.textContent = "가치연대 회원 등록";
-        formIdEl.value = '';
-        document.getElementById('memberForm').reset();
-        withdrawSec.classList.add('hidden');
-      }
-
-      document.getElementById('modalMemberForm').classList.remove('hidden');
-    }
-
-    async function handleMemberSubmit(e) {
-      e.preventDefault();
-      const id = document.getElementById('memberFormId').value;
-      const name = document.getElementById('memberFormName').value.trim();
-      const phone = document.getElementById('memberFormPhone').value.trim();
-      const role = document.getElementById('memberFormRole').value.trim();
-      const pin = document.getElementById('memberFormPin').value.trim();
-
-      if (pin.length !== 4 || isNaN(pin)) {
-        alert("비밀번호 4자리는 숫자로 입력해주세요.");
-        return;
-      }
-
-      try {
-        showLoading(true);
-        if (!id) {
-          const newDoc = await addDoc(collection(db, "members"), {
-            name,
-            phone,
-            role: role || "회원",
-            pin,
-            paid: false,
-            createdAt: new Date().toISOString()
-          });
-          localStorage.setItem('gachi_my_member_id', newDoc.id);
-          alert(`가치연대 회원 등록이 완료되었습니다, ${name}님!`);
-        } else {
-          const mem = globalMembers.find(m => m.id === id);
-          if (mem && mem.pin && mem.pin !== pin) {
-            alert("비밀번호가 일치하지 않습니다.");
-            showLoading(false);
-            return;
-          }
-          await updateDoc(doc(db, "members", id), {
-            name,
-            phone,
-            role: role || "회원"
-          });
-          alert("회원 정보가 수정되었습니다.");
-        }
-
-        closeModal('modalMemberForm');
-        await loadAllData();
-      } catch (err) {
-        alert("저장 오류: " + err.message);
-      } finally {
-        showLoading(false);
-      }
-    }
-
-    async function handleMemberWithdraw() {
-      const id = document.getElementById('memberFormId').value;
-      const pin = document.getElementById('memberFormPin').value.trim();
-      if (!id) return;
-
-      const mem = globalMembers.find(m => m.id === id);
-      if (mem && mem.pin && mem.pin !== pin) {
-        alert("비밀번호 4자리를 정확히 입력해주세요.");
-        return;
-      }
-
-      if (!confirm("정말 탈퇴하시겠습니까? 회원 명부에서 완전히 삭제됩니다.")) return;
-
-      try {
-        showLoading(true);
-        await deleteDoc(doc(db, "members", id));
-        localStorage.removeItem('gachi_my_member_id');
-        closeModal('modalMemberForm');
-        alert("회원 탈퇴가 완료되었습니다.");
-        await loadAllData();
-      } catch (err) {
-        alert("탈퇴 오류: " + err.message);
-      } finally {
-        showLoading(false);
-      }
-    }
-
-    async function toggleMemberPaid(id, newStatus) {
-      try {
-        showLoading(true);
-        await updateDoc(doc(db, "members", id), { paid: newStatus });
-        await loadAllData();
-      } catch (err) {
-        alert("오류: " + err.message);
-      } finally {
-        showLoading(false);
-      }
-    }
-
-    async function adminDeleteMember(id, name) {
-      if (!confirm(`[관리자] ${name} 회원을 삭제하시겠습니까?`)) return;
-      try {
-        showLoading(true);
-        await deleteDoc(doc(db, "members", id));
-        await loadAllData();
-      } catch (err) {
-        alert("삭제 오류: " + err.message);
-      } finally {
-        showLoading(false);
-      }
-    }
-
-    // -------------------------------------------------------------
-    // 장부 및 모임 CRUD
-    // -------------------------------------------------------------
-    function openLedgerAddModal() {
-      document.getElementById('modalLedgerAdd').classList.remove('hidden');
-    }
-
-    async function handleLedgerSubmit(e) {
-      e.preventDefault();
-      const type = document.getElementById('ledgerType').value;
-      const date = document.getElementById('ledgerDate').value;
-      const title = document.getElementById('ledgerTitle').value.trim();
-      const amount = Number(document.getElementById('ledgerAmount').value);
-
-      try {
-        showLoading(true);
-        await addDoc(collection(db, "ledger"), {
-          type, date, title, amount, createdAt: new Date().toISOString()
-        });
-        closeModal('modalLedgerAdd');
-        document.getElementById('ledgerForm').reset();
-        await loadAllData();
-      } catch (err) {
-        alert("저장 실패: " + err.message);
-      } finally {
-        showLoading(false);
-      }
-    }
-
-    async function deleteLedgerItem(id) {
-      if (!confirm("해당 내역을 삭제하시겠습니까?")) return;
-      try {
-        showLoading(true);
-        await deleteDoc(doc(db, "ledger", id));
-        await loadAllData();
-      } catch (err) {
-        alert("삭제 오류: " + err.message);
-      } finally {
-        showLoading(false);
-      }
-    }
-
-    function openEventAddModal() {
-      document.getElementById('modalEventAdd').classList.remove('hidden');
-    }
-
-    async function handleEventSubmit(e) {
-      e.preventDefault();
-      const title = document.getElementById('eventTitle').value.trim();
-      const dateTime = document.getElementById('eventDateTime').value;
-      const location = document.getElementById('eventLocation').value.trim();
-      const desc = document.getElementById('eventDesc').value.trim();
-
-      try {
-        showLoading(true);
-        await addDoc(collection(db, "events"), {
-          title, dateTime, location, desc, attendees: {}, createdAt: new Date().toISOString()
-        });
-        closeModal('modalEventAdd');
-        document.getElementById('eventForm').reset();
-        await loadAllData();
-      } catch (err) {
-        alert("일정 개설 실패: " + err.message);
-      } finally {
-        showLoading(false);
-      }
-    }
-
-    async function voteEvent(eventId, status) {
-      const myId = localStorage.getItem('gachi_my_member_id');
-      const myMember = globalMembers.find(m => m.id === myId);
-
-      if (!myMember) {
-        alert("참석 투표를 위해 먼저 [회원 명부] 탭에서 회원 등록을 해주세요!");
-        switchTab('members');
-        return;
-      }
-
-      try {
-        showLoading(true);
-        const evt = globalEvents.find(e => e.id === eventId);
-        const attendees = evt.attendees || {};
-        attendees[myId] = {
-          name: myMember.name,
-          status: status,
-          updatedAt: new Date().toISOString()
-        };
-        await updateDoc(doc(db, "events", eventId), { attendees });
-        await loadAllData();
-      } catch (err) {
-        alert("투표 실패: " + err.message);
-      } finally {
-        showLoading(false);
-      }
-    }
-
-    async function deleteEventItem(id) {
-      if (!confirm("해당 일정을 삭제하시겠습니까?")) return;
-      try {
-        showLoading(true);
-        await deleteDoc(doc(db, "events", id));
-        await loadAllData();
-      } catch (err) {
-        alert("삭제 실패: " + err.message);
-      } finally {
-        showLoading(false);
-      }
-    }
-
-    // -------------------------------------------------------------
-    // 카톡 공지문 생성기
-    // -------------------------------------------------------------
-    function copyKakaoNotice(type) {
-      let text = "";
-      if (type === 'dues') {
-        const unpaidList = globalMembers.filter(m => !m.paid);
-        text = `[가치연대] 2025년도 회비 납부 안내 🌿\n\n`
-          + `가치연대 공동체 활동에 감사드립니다.\n`
-          + `원활한 운영을 위해 정기회비(연 120,000원) 납부를 부탁드립니다.\n\n`
-          + `📌 납부 계좌: 새마을금고 9002-XXXX-XXXX-X (이명욱)\n`
-          + `📌 미납 회원 (${unpaidList.length}명): ${unpaidList.map(m => m.name).join(', ')}\n\n`
-          + `* 입금 확인 시 실시간 장부에 반영됩니다. 늘 함께해 주셔서 감사합니다!`;
-      } else {
-        const totalInc = globalLedger.filter(l => l.type === 'income').reduce((s, c) => s + Number(c.amount), 0);
-        const totalExp = globalLedger.filter(l => l.type === 'expense').reduce((s, c) => s + Number(c.amount), 0);
-        const bal = totalInc - totalExp;
-
-        text = `[가치연대] 정기 회계 결산 보고 📊\n\n`
-          + `• 회원 현황: 총 ${globalMembers.length}명 (완납 ${globalMembers.filter(m => m.paid).length}명)\n`
-          + `• 총 수입: ${totalInc.toLocaleString()}원\n`
-          + `• 총 지출: ${totalExp.toLocaleString()}원\n`
-          + `• 현재 잔액: ${bal.toLocaleString()}원\n\n`
-          + `상세 입출금 내역은 가치연대 공식 페이지에서 확인하실 수 있습니다.`;
-      }
-
-      navigator.clipboard.writeText(text).then(() => {
-        alert("카카오톡 공지문이 복사되었습니다!\n단톡방에 바로 붙여넣기 하세요.");
-      }).catch(() => {
-        prompt("아래 텍스트를 복사하세요:", text);
-      });
-    }
-
-    // -------------------------------------------------------------
-    // CSV 내보내기 & 유틸
-    // -------------------------------------------------------------
-    function exportLedgerCSV() {
-      if (globalLedger.length === 0) return alert("장부 데이터가 없습니다.");
-      let csv = "\uFEFF일자,구분,내역,금액(원)\n";
-      globalLedger.forEach(l => {
-        const typeStr = l.type === 'income' ? '수입' : '지출';
-        const title = `"${(l.title || l.description || '').replace(/"/g, '""')}"`;
-        csv += `${l.date},${typeStr},${title},${l.amount}\n`;
-      });
-      downloadFile(csv, `가치연대_회비장부_${new Date().toISOString().slice(0, 10)}.csv`);
-    }
-
-    function exportMembersCSV() {
-      if (globalMembers.length === 0) return alert("회원 데이터가 없습니다.");
-      let csv = "\uFEFF이름,연락처,역할/소속,회비납부여부\n";
-      globalMembers.forEach(m => {
-        const paidStr = m.paid ? '완납' : '미납';
-        csv += `"${m.name}","${m.phone || ''}","${m.role || ''}",${paidStr}\n`;
-      });
-      downloadFile(csv, `가치연대_회원명부_${new Date().toISOString().slice(0, 10)}.csv`);
-    }
-
-    function downloadFile(content, fileName) {
-      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.setAttribute("download", fileName);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-
-    function switchTab(tabId) {
-      ['ledger', 'members', 'events'].forEach(t => {
-        const section = document.getElementById(`tab-${t}`);
-        const btn = document.getElementById(`tabBtn-${t}`);
-        if (t === tabId) {
-          section.classList.remove('hidden');
-          btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
-          btn.classList.remove('text-slate-600');
-        } else {
-          section.classList.add('hidden');
-          btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
-          btn.classList.add('text-slate-600');
-        }
-      });
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
-    function showLoading(show) {
-      document.getElementById('loadingOverlay').classList.toggle('hidden', !show);
-    }
-
-    function copyAccountInfo() {
-      const text = "새마을금고 9002-XXXX-XXXX-X (예금주: 이명욱)";
-      navigator.clipboard.writeText(text).then(() => {
-        alert("계좌번호가 복사되었습니다:\n" + text);
-      }).catch(() => {
-        prompt("계좌번호를 복사하세요:", text);
-      });
-    }
-
-    function formatPhone(p) {
-      if (!p) return '';
-      const clean = p.replace(/[^0-9]/g, '');
-      if (clean.length === 11) return clean.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
-      return p;
-    }
-
-    function formatDateTime(dtStr) {
-      return dtStr ? dtStr.replace('T', ' ') : '';
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
   </script>
 </body>
 </html>
