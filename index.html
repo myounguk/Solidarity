@@ -5,15 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>가치연대 - 회비 장부 & 회원 일정 관리</title>
 
-  <!-- PWA & 홈 바로가기 아이콘 (logo.png) -->
+  <!-- PWA & 홈 화면 바로가기 설정 -->
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="apple-touch-icon" href="logo.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="가치연대" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#1e293b" />
 
   <!-- 카카오톡 링크 공유 (Open Graph) 메타 태그 -->
   <meta property="og:type" content="website" />
@@ -35,16 +33,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Pretendard', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#f8fafc',
-              100: '#f1f5f9',
-              600: '#4f46e5',
-              700: '#4338ca',
-              900: '#0f172a',
-            }
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
           }
         }
       }
@@ -71,13 +60,13 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { 
-      getFirestore, collection, getDocs, addDoc, doc, updateDoc, deleteDoc, writeBatch 
+      getFirestore, collection, getDocs, addDoc, doc, updateDoc, deleteDoc 
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { 
       getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged 
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    // 🔴 [Firebase 콘솔의 Value 프로젝트 설정값으로 교체해주세요]
+    // 🔴 [Firebase 콘솔의 Value 프로젝트 설정값으로 입력해주세요]
     const firebaseConfig = {
   apiKey: "AIzaSyB9bd1C_S2WozAD_6Oz8fPOWUztu7jONdU",
   authDomain: "value-b3696.firebaseapp.com",
@@ -93,7 +82,6 @@
     const db = getFirestore(app);
     const auth = getAuth(app);
 
-    // 전역 등록
     window.db = db;
     window.auth = auth;
     window.collection = collection;
@@ -102,26 +90,25 @@
     window.doc = doc;
     window.updateDoc = updateDoc;
     window.deleteDoc = deleteDoc;
-    window.writeBatch = writeBatch;
     window.signInWithEmailAndPassword = signInWithEmailAndPassword;
     window.signOut = signOut;
     window.onAuthStateChanged = onAuthStateChanged;
   </script>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="text-slate-800 antialiased min-h-screen flex flex-col bg-slate-50">
 
-  <!-- 안드로이드 / 모바일 앱 바로 설치 배너 -->
+  <!-- 안드로이드 앱 바로 설치 배너 -->
   <div id="pwaInstallBanner" class="hidden bg-slate-900 text-white px-4 py-2.5 shadow-md flex items-center justify-between border-b border-slate-700">
     <div class="flex items-center gap-2.5">
       <img src="logo.png" alt="logo" class="w-7 h-7 rounded-md object-contain bg-white p-0.5" onerror="this.src='https://via.placeholder.com/32?text=가';" />
       <div>
         <p class="text-xs font-bold leading-tight">가치연대 앱을 홈 화면에 추가</p>
-        <p class="text-[10px] text-slate-300">원클릭으로 설치하고 간편하게 접속하세요</p>
+        <p class="text-[10px] text-slate-300">앱처럼 바로 접속하고 간편하게 사용하세요</p>
       </div>
     </div>
     <div class="flex items-center gap-1.5">
-      <button onclick="installPwaApp()" class="text-xs px-3 py-1 bg-indigo-600 hover:bg-indigo-500 font-bold rounded-lg transition active:scale-95 shadow-sm">
-        설치하기
+      <button onclick="installPwaApp()" class="text-xs px-3 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold rounded-lg transition active:scale-95 shadow-sm">
+        설치
       </button>
       <button onclick="dismissInstallBanner()" class="text-slate-400 hover:text-white p-1 text-xs">
         <i class="fa-solid fa-xmark"></i>
@@ -129,32 +116,36 @@
     </div>
   </div>
 
-  <!-- 상단 네비게이션 헤더 (초기 모던 슬레이트 룩) -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+  <!-- 상단 헤더 (초기 깔끔한 화이트 & 슬레이트 룩) -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200">
     <div class="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <img src="logo.png" alt="가치연대" class="w-8 h-8 rounded-lg object-contain bg-white border border-slate-200 shadow-xs" onerror="this.onerror=null; this.src='https://via.placeholder.com/32/0f172a/ffffff?text=가';" />
+        <!-- 첨부된 logo.png 아이콘 -->
+        <img src="logo.png" alt="가치연대" class="w-8 h-8 rounded-lg object-contain bg-white border border-slate-200" onerror="this.onerror=null; this.src='https://via.placeholder.com/32/1e293b/ffffff?text=가';" />
         <div>
-          <h1 class="font-bold text-base leading-none text-slate-900 tracking-tight">가치연대</h1>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-bold text-base leading-none text-slate-900 tracking-tight">가치연대</h1>
+            <span class="text-[9px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 font-bold">v2.1</span>
+          </div>
           <span class="text-[10px] text-slate-500 font-medium">투명 회계 장부 & 참여 공동체</span>
         </div>
       </div>
 
       <!-- 우측 컨트롤: 카톡 공유 + 총무 모드 -->
       <div class="flex items-center gap-1.5">
-        <button onclick="shareKakaoLink()" title="카카오톡 링크 공유" class="text-xs px-2.5 py-1.5 rounded-lg font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors flex items-center gap-1 active:scale-95">
-          <i class="fa-solid fa-share-nodes text-slate-600 text-[11px]"></i>
+        <button onclick="shareKakaoLink()" title="링크 공유" class="text-xs px-2.5 py-1.5 rounded-lg font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1 active:scale-95">
+          <i class="fa-solid fa-share-nodes text-[11px] text-slate-500"></i>
           <span>공유</span>
         </button>
 
-        <button id="adminLoginBtn" onclick="openAdminModal()" class="text-xs px-2.5 py-1.5 rounded-lg font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors flex items-center gap-1 active:scale-95">
-          <i class="fa-solid fa-lock text-[11px]"></i>
+        <button id="adminLoginBtn" onclick="openAdminModal()" class="text-xs px-2.5 py-1.5 rounded-lg font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1 active:scale-95">
+          <i class="fa-solid fa-lock text-[11px] text-slate-500"></i>
           <span>총무</span>
         </button>
 
         <div id="adminBadge" class="hidden items-center gap-1">
-          <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse"></span> 총무 인증
+          <span class="text-[11px] font-bold text-slate-800 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded-full flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-900 animate-pulse"></span> 총무 인증
           </span>
           <button onclick="handleAdminLogout()" title="로그아웃" class="text-xs p-1.5 text-slate-400 hover:text-rose-600">
             <i class="fa-solid fa-arrow-right-from-bracket"></i>
@@ -164,20 +155,17 @@
     </div>
   </header>
 
-  <!-- 메인 컨테이너 -->
+  <!-- 메인 영역 -->
   <main class="flex-1 max-w-2xl w-full mx-auto p-4 space-y-4">
 
-    <!-- 고정 계좌 & 연회비 카드 (프리미엄 다크 네이비 카드) -->
-    <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 rounded-2xl p-4 text-white shadow-md relative overflow-hidden">
-      <div class="absolute -right-4 -bottom-4 text-slate-700/20 text-8xl pointer-events-none">
-        <i class="fa-solid fa-wallet"></i>
-      </div>
+    <!-- 초기 계좌 카드 (초록색 없음 / 모던 차콜 블랙) -->
+    <div class="bg-slate-900 rounded-2xl p-4 text-white shadow-sm relative overflow-hidden">
       <div class="relative z-10 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200 border border-white/15">
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
             2025 가치연대 공식 계좌
           </span>
-          <span class="text-xs font-medium text-slate-300">연회비 : <strong class="text-white text-sm font-bold">120,000원</strong></span>
+          <span class="text-xs text-slate-300">연회비 : <strong class="text-white font-bold">120,000원</strong></span>
         </div>
         <div class="pt-1 flex items-center justify-between">
           <div>
@@ -185,7 +173,7 @@
             <div class="text-lg font-bold tracking-wider select-all text-white" id="bankAccText">9002-XXXX-XXXX-X</div>
             <div class="text-xs text-slate-300 mt-0.5">예금주: 이명욱 (총무)</div>
           </div>
-          <button onclick="copyAccountInfo()" class="px-3 py-2 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-semibold backdrop-blur-sm border border-white/20 transition-all flex items-center gap-1.5 shadow-sm active:scale-95">
+          <button onclick="copyAccountInfo()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5 shadow-sm active:scale-95">
             <i class="fa-regular fa-copy"></i>
             <span>계좌 복사</span>
           </button>
@@ -193,64 +181,64 @@
       </div>
     </div>
 
-    <!-- 세그먼트 탭 네비게이션 (초기 깔끔한 룩) -->
-    <div class="grid grid-cols-3 bg-slate-200/80 p-1 rounded-xl text-xs font-bold text-slate-600">
+    <!-- 탭 네비게이션 (모던 심플 룩) -->
+    <div class="grid grid-cols-3 bg-slate-200/70 p-1 rounded-xl text-xs font-bold text-slate-600">
       <button id="tabBtn-ledger" onclick="switchTab('ledger')" class="py-2.5 rounded-lg transition-all flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm">
-        <i class="fa-solid fa-receipt text-indigo-600"></i>
+        <i class="fa-solid fa-receipt text-slate-700"></i>
         <span>회비 장부</span>
       </button>
       <button id="tabBtn-members" onclick="switchTab('members')" class="py-2.5 rounded-lg transition-all flex items-center justify-center gap-1.5 hover:text-slate-900">
-        <i class="fa-solid fa-users"></i>
+        <i class="fa-solid fa-users text-slate-500"></i>
         <span>회원 명부</span>
       </button>
       <button id="tabBtn-events" onclick="switchTab('events')" class="py-2.5 rounded-lg transition-all flex items-center justify-center gap-1.5 hover:text-slate-900">
-        <i class="fa-solid fa-calendar-check"></i>
+        <i class="fa-solid fa-calendar-check text-slate-500"></i>
         <span>모임 일정</span>
       </button>
     </div>
 
-    <!-- [TAB 1] 회비 장부 영역 -->
+    <!-- [TAB 1] 회비 장부 -->
     <section id="tab-ledger" class="space-y-3">
-      <!-- 수지 요약 카드 3종 -->
+      <!-- 수지 요약 -->
       <div class="grid grid-cols-3 gap-2">
-        <div class="bg-white p-3 rounded-xl border border-slate-200/80 shadow-xs">
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
           <span class="text-[11px] font-medium text-slate-500 block mb-0.5">총 수입</span>
-          <span id="summary-income" class="text-sm font-bold text-indigo-600">0원</span>
+          <span id="summary-income" class="text-sm font-bold text-slate-900">0원</span>
         </div>
-        <div class="bg-white p-3 rounded-xl border border-slate-200/80 shadow-xs">
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
           <span class="text-[11px] font-medium text-slate-500 block mb-0.5">총 지출</span>
           <span id="summary-expense" class="text-sm font-bold text-rose-600">0원</span>
         </div>
-        <div class="bg-white p-3 rounded-xl border border-slate-200/80 shadow-xs bg-slate-50/70">
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs bg-slate-50">
           <span class="text-[11px] font-medium text-slate-500 block mb-0.5">현재 잔액</span>
           <span id="summary-balance" class="text-sm font-black text-slate-900">0원</span>
         </div>
       </div>
 
-      <!-- 관리자 전용 제어 바 (데이터 초기화 & 추가 도구) -->
+      <!-- 관리자 전용 제어 바 (초기화 & 추가) -->
       <div id="adminLedgerControls" class="hidden bg-slate-100 border border-slate-200 p-3 rounded-xl flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 text-xs text-slate-800 font-semibold">
-          <i class="fa-solid fa-screwdriver-wrench text-slate-600"></i>
+        <div class="flex items-center gap-1.5 text-xs text-slate-700 font-bold">
+          <i class="fa-solid fa-screwdriver-wrench"></i>
           <span>장부 관리 도구</span>
         </div>
         <div class="flex items-center gap-2">
-          <!-- 💡 기존 찌꺼기 데이터를 지우고 정확한 160만원 기준 데이터로 다시 세팅하는 초기화 버튼 -->
-          <button onclick="resetAndSeedAccurateData()" class="px-2.5 py-1.5 bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 rounded-lg text-xs font-semibold transition flex items-center gap-1 shadow-xs" title="기존 중복을 싹 지우고 입금 160만 원으로 깨끗하게 초기화합니다">
+          <!-- 💡 기존 찌꺼기 데이터를 지우고 정확한 160만 원으로 복구하는 버튼 -->
+          <button onclick="resetAndSeedAccurateData()" class="px-2.5 py-1.5 bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-xs" title="기존 중복을 지우고 160만 원으로 초기화">
             <i class="fa-solid fa-rotate-left"></i>
             <span>데이터 초기화 (160만)</span>
           </button>
-          <button onclick="openLedgerAddModal()" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1 shadow-xs">
+          <button onclick="openLedgerAddModal()" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-xs">
             <i class="fa-solid fa-plus"></i>
             <span>내역 추가</span>
           </button>
         </div>
       </div>
 
-      <!-- 정렬 & CSV 다운로드 툴바 -->
+      <!-- 정렬 & CSV 버튼 -->
       <div class="flex items-center justify-between text-xs px-1">
         <span class="text-slate-500 font-medium" id="ledgerCountLabel">총 0건의 입출금 내역</span>
-        <button onclick="exportLedgerCSV()" class="text-slate-600 hover:text-slate-900 font-semibold flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 active:scale-95 transition">
-          <i class="fa-solid fa-file-excel text-slate-700"></i>
+        <button onclick="exportLedgerCSV()" class="text-slate-700 hover:text-slate-900 font-semibold flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 shadow-xs active:scale-95 transition">
+          <i class="fa-solid fa-file-excel text-slate-600"></i>
           <span>엑셀(CSV) 저장</span>
         </button>
       </div>
@@ -261,22 +249,22 @@
       </div>
     </section>
 
-    <!-- [TAB 2] 회원 명부 영역 -->
+    <!-- [TAB 2] 회원 명부 -->
     <section id="tab-members" class="hidden space-y-3">
-      <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
         <div>
           <span class="text-xs text-slate-500 block">회비 납부 현황</span>
           <div class="text-sm font-bold text-slate-900 mt-0.5">
-            완납 <span id="paidMemberCount" class="text-indigo-600 font-bold">0</span>명 / 총 <span id="totalMemberCount">0</span>명
+            완납 <span id="paidMemberCount" class="text-slate-900 font-bold">0</span>명 / 총 <span id="totalMemberCount">0</span>명
           </div>
         </div>
-        <button onclick="openMyRegistrationModal()" class="px-3 py-2 bg-slate-100 text-slate-800 border border-slate-200 rounded-xl text-xs font-bold hover:bg-slate-200 transition flex items-center gap-1.5 active:scale-95">
-          <i class="fa-solid fa-user-plus text-slate-600"></i>
+        <button onclick="openMyRegistrationModal()" class="px-3 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition flex items-center gap-1.5 active:scale-95 shadow-xs">
+          <i class="fa-solid fa-user-plus"></i>
           <span id="myMemberBtnLabel">신규 회원 등록</span>
         </button>
       </div>
 
-      <!-- 관리자 카톡 공지문 생성기 -->
+      <!-- 카톡 공지 생성 센터 (관리자 전용) -->
       <div id="adminNoticeHub" class="hidden bg-slate-900 text-white p-3.5 rounded-xl space-y-2 shadow-sm">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
@@ -284,10 +272,10 @@
             <span class="text-xs font-bold tracking-wide">총무 카톡 공지 생성 센터</span>
           </div>
           <button onclick="exportMembersCSV()" class="text-[11px] text-slate-300 hover:text-white bg-slate-800 border border-slate-700 px-2 py-1 rounded-lg flex items-center gap-1">
-            <i class="fa-solid fa-file-csv"></i> 회원명부 다운
+            <i class="fa-solid fa-file-csv"></i> 명부 다운
           </button>
         </div>
-        <p class="text-[11px] text-slate-400">클릭 한 번으로 단체 카톡방에 전달할 공지문을 복사하세요.</p>
+        <p class="text-[11px] text-slate-400">클릭 한 번으로 카톡 단체방 공지문을 복사하세요.</p>
         <div class="flex gap-2 pt-1">
           <button onclick="copyKakaoNotice('dues')" class="flex-1 py-1.5 bg-amber-400 hover:bg-amber-500 text-slate-900 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1">
             <i class="fa-solid fa-comment"></i> 회비 미납 공지문
@@ -303,7 +291,7 @@
       </div>
     </section>
 
-    <!-- [TAB 3] 모임 일정 영역 -->
+    <!-- [TAB 3] 모임 일정 -->
     <section id="tab-events" class="hidden space-y-3">
       <div class="flex items-center justify-between px-1">
         <span class="text-xs font-semibold text-slate-600">진행 중인 모임 & 참석 투표</span>
@@ -313,16 +301,16 @@
       </div>
 
       <div id="eventsList" class="space-y-3">
-        <div class="text-center py-10 text-slate-400 text-xs">등록된 모임 일정을 확인 중입니다...</div>
+        <div class="text-center py-10 text-slate-400 text-xs">등록된 일정을 확인 중입니다...</div>
       </div>
     </section>
   </main>
 
-  <!-- ==================== 모달 창들 ==================== -->
+  <!-- ==================== 모달창 영역 ==================== -->
 
   <!-- 관리자 로그인 모달 -->
   <div id="modalAdminLogin" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xs w-full p-5 space-y-4 shadow-xl">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 space-y-4 shadow-xl border border-slate-100">
       <div class="text-center space-y-1">
         <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-800 flex items-center justify-center mx-auto text-base">
           <i class="fa-solid fa-shield-halved"></i>
@@ -347,7 +335,7 @@
     </div>
   </div>
 
-  <!-- 회원 등록/수정 모달 -->
+  <!-- 회원 가입/수정 모달 -->
   <div id="modalMemberForm" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
       <div class="flex items-center justify-between border-b pb-3">
@@ -426,7 +414,7 @@
     </div>
   </div>
 
-  <!-- 모임 일정 개설 모달 -->
+  <!-- 모임 일정 모달 -->
   <div id="modalEventAdd" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
       <div class="flex items-center justify-between border-b pb-3">
@@ -462,19 +450,16 @@
     </div>
   </div>
 
-  <!-- 전역 로딩 인디케이터 -->
+  <!-- 로딩 오버레이 -->
   <div id="loadingOverlay" class="fixed inset-0 z-[100] bg-slate-900/40 backdrop-blur-[2px] hidden flex flex-col items-center justify-center gap-2">
-    <div class="w-9 h-9 border-3 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+    <div class="w-9 h-9 border-3 border-slate-400 border-t-white rounded-full animate-spin"></div>
     <span class="text-xs font-bold text-white drop-shadow">데이터를 처리 중입니다...</span>
   </div>
 
   <!-- ==================== 자바스크립트 ==================== -->
   <script>
     // -------------------------------------------------------------
-    // 정확한 기준 데이터 (수입 총액 정확히 1,600,000원 세팅)
-    // - 회원 10명 납부 (10 x 120,000 = 1,200,000)
-    // - 특별 찬조금 (400,000)
-    // -> 수입 총계: 1,600,000원
+    // 기준 데이터 (수입 총액 정확히 1,600,000원 세팅)
     // -------------------------------------------------------------
     const INITIAL_MEMBERS = [
       { name: "이명욱", phone: "010-9114-1234", role: "총무", paid: true, pin: "1234" },
@@ -512,7 +497,7 @@
     let deferredPrompt = null;
 
     // -------------------------------------------------------------
-    // 안드로이드 PWA 앱 설치 & 카톡 공유
+    // PWA & 카카오 공유
     // -------------------------------------------------------------
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -523,7 +508,7 @@
 
     async function installPwaApp() {
       if (!deferredPrompt) {
-        alert("브라우저 오른쪽 상단 메뉴(⋮)에서 [홈 화면에 추가] 또는 [앱 설치]를 선택해주세요.");
+        alert("브라우저 메뉴(⋮)에서 [홈 화면에 추가] 또는 [앱 설치]를 눌러주세요.");
         return;
       }
       deferredPrompt.prompt();
@@ -572,28 +557,25 @@
       }
 
       const warning = "⚠️ [주의] 기존 데이터 완전 초기화\n\n"
-        + "중복으로 불어난 기존 장부 및 회원 데이터를 모두 깨끗이 지우고,\n"
+        + "중복으로 불어난 기존 장부 및 회원 데이터를 모두 지우고,\n"
         + "입금 총액 1,600,000원(연회비 10명 + 찬조금) 기준 데이터로 재설정하시겠습니까?";
 
       if (!confirm(warning)) return;
-      if (!confirm("정말 실행하시겠습니까? 기존에 임의로 입력한 데이터는 영구 삭제됩니다.")) return;
+      if (!confirm("정말 실행하시겠습니까? 데이터가 초기화됩니다.")) return;
 
       try {
         showLoading(true);
 
-        // 1. 기존 ledger, members 전체 문서 조회
         const [memSnap, ledSnap] = await Promise.all([
           getDocs(collection(db, "members")),
           getDocs(collection(db, "ledger"))
         ]);
 
-        // 2. 일괄 삭제
         const deletePromises = [];
         memSnap.forEach(d => deletePromises.push(deleteDoc(doc(db, "members", d.id))));
         ledSnap.forEach(d => deletePromises.push(deleteDoc(doc(db, "ledger", d.id))));
         await Promise.all(deletePromises);
 
-        // 3. 신규 정규 데이터 삽입
         const now = new Date().toISOString();
         const insertPromises = [];
 
@@ -608,7 +590,7 @@
         await Promise.all(insertPromises);
         showLoading(false);
 
-        alert("✅ 초기화 완료!\n총 수입 1,600,000원 기준으로 깔끔하게 재구축되었습니다.");
+        alert("✅ 초기화 완료!\n총 수입 1,600,000원 기준으로 깔끔하게 복구되었습니다.");
         await loadAllData();
 
       } catch (err) {
@@ -655,7 +637,7 @@
       document.getElementById('ledgerCountLabel').textContent = `총 ${globalLedger.length}건의 입출금 내역`;
 
       if (globalLedger.length === 0) {
-        listEl.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs">등록된 장부 내역이 없습니다. [초기화] 버튼을 눌러보세요.</div>`;
+        listEl.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs">등록된 장부 내역이 없습니다. [데이터 초기화]를 실행해주세요.</div>`;
         document.getElementById('summary-income').textContent = '0원';
         document.getElementById('summary-expense').textContent = '0원';
         document.getElementById('summary-balance').textContent = '0원';
@@ -673,9 +655,9 @@
         else totalExpense += amt;
 
         html += `
-          <div class="bg-white p-3 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+          <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold ${isInc ? 'bg-indigo-50 text-indigo-600' : 'bg-rose-50 text-rose-600'}">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold ${isInc ? 'bg-slate-100 text-slate-800' : 'bg-rose-50 text-rose-600'}">
                 <i class="fa-solid ${isInc ? 'fa-arrow-down' : 'fa-arrow-up'}"></i>
               </div>
               <div>
@@ -684,7 +666,7 @@
               </div>
             </div>
             <div class="text-right flex items-center gap-2">
-              <span class="text-xs font-bold ${isInc ? 'text-indigo-600' : 'text-rose-600'}">
+              <span class="text-xs font-bold ${isInc ? 'text-slate-900' : 'text-rose-600'}">
                 ${isInc ? '+' : '-'}${amt.toLocaleString()}원
               </span>
               ${currentAdmin ? `
@@ -720,16 +702,16 @@
       globalMembers.forEach(m => {
         const isMe = (m.id === myId);
         html += `
-          <div class="bg-white p-3 rounded-xl border ${isMe ? 'border-indigo-500 ring-1 ring-indigo-500 bg-indigo-50/20' : 'border-slate-200/80'} shadow-xs flex items-center justify-between">
+          <div class="bg-white p-3 rounded-xl border ${isMe ? 'border-slate-800 ring-1 ring-slate-800' : 'border-slate-200'} shadow-xs flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center font-bold text-xs text-slate-700">
+              <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold text-xs text-slate-700">
                 ${m.name ? m.name.substring(0, 1) : '?'}
               </div>
               <div>
                 <div class="flex items-center gap-1.5">
                   <span class="text-xs font-bold text-slate-900">${escapeHtml(m.name)}</span>
                   ${m.role ? `<span class="text-[10px] px-1.5 py-0.2 bg-slate-100 text-slate-600 rounded font-medium">${escapeHtml(m.role)}</span>` : ''}
-                  ${isMe ? `<span class="text-[9px] px-1.5 bg-indigo-600 text-white rounded font-bold">내 정보</span>` : ''}
+                  ${isMe ? `<span class="text-[9px] px-1 bg-slate-900 text-white rounded font-bold">내 정보</span>` : ''}
                 </div>
                 <div class="text-[11px] text-slate-400 mt-0.5">${formatPhone(m.phone)}</div>
               </div>
@@ -738,7 +720,7 @@
             <div class="flex items-center gap-2">
               <button onclick="${currentAdmin ? `toggleMemberPaid('${m.id}', ${!m.paid})` : 'void(0)'}" 
                 class="px-2.5 py-1 rounded-full text-xs font-bold transition flex items-center gap-1 ${
-                  m.paid ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-slate-100 text-slate-400'
+                  m.paid ? 'bg-slate-100 text-slate-900 border border-slate-300' : 'bg-slate-50 text-slate-400 border border-slate-200'
                 } ${currentAdmin ? 'hover:opacity-80 cursor-pointer' : 'cursor-default'}">
                 <i class="fa-solid ${m.paid ? 'fa-circle-check' : 'fa-circle-xmark'}"></i>
                 <span>${m.paid ? '완납' : '미납'}</span>
@@ -787,7 +769,7 @@
           <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3 shadow-xs">
             <div class="flex items-start justify-between">
               <div>
-                <span class="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">모임 일정</span>
+                <span class="text-[10px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">모임 일정</span>
                 <h4 class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(evt.title)}</h4>
                 <div class="text-xs text-slate-500 mt-1 flex flex-col gap-0.5">
                   <div class="flex items-center gap-1.5"><i class="fa-regular fa-clock w-3.5 text-slate-400"></i> ${formatDateTime(evt.dateTime)}</div>
@@ -807,7 +789,7 @@
               <span class="text-[11px] font-semibold text-slate-500">참석 여부 투표</span>
               <div class="flex gap-1.5">
                 <button onclick="voteEvent('${evt.id}', 'yes')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
-                  myVote === 'yes' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  myVote === 'yes' ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }">
                   <i class="fa-regular fa-circle-check"></i> 참석 (${attendList.length})
                 </button>
@@ -831,7 +813,7 @@
     }
 
     // -------------------------------------------------------------
-    // 총무 인증 및 권한
+    // 관리자 인증
     // -------------------------------------------------------------
     function openAdminModal() {
       document.getElementById('modalAdminLogin').classList.remove('hidden');
@@ -903,7 +885,7 @@
     });
 
     // -------------------------------------------------------------
-    // 회원 등록 / 정보 수정 / 탈퇴 기능
+    // 회원 등록/수정/탈퇴
     // -------------------------------------------------------------
     function updateMyStatusButton() {
       const myId = localStorage.getItem('gachi_my_member_id');
@@ -1007,7 +989,7 @@
         return;
       }
 
-      if (!confirm("정말 탈퇴하시겠습니까? 회원 명부에서 영구 삭제됩니다.")) return;
+      if (!confirm("정말 탈퇴하시겠습니까? 회원 명부에서 완전히 삭제됩니다.")) return;
 
       try {
         showLoading(true);
@@ -1249,7 +1231,7 @@
     }
 
     function copyAccountInfo() {
-      const text = "농협 302-1954-7886-71 (예금주: 이명욱)";
+      const text = "새마을금고 9002-XXXX-XXXX-X (예금주: 이명욱)";
       navigator.clipboard.writeText(text).then(() => {
         alert("계좌번호가 복사되었습니다:\n" + text);
       }).catch(() => {
