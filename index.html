@@ -76,10 +76,10 @@
     <div id="adminBanner" class="hidden bg-amber-500 text-white text-xs px-4 py-2 flex items-center justify-between font-medium shadow-inner">
       <div class="flex items-center gap-2">
         <i class="fa-solid fa-shield-halved"></i>
-        <span>총무(관리자) 모드 작동 중</span>
+        <span>총무 모드 작동 중</span>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="copyKakaoNotice()" class="underline font-bold hover:text-amber-100 text-[11px]"><i class="fa-solid fa-bullhorn mr-1"></i>카톡공지복사</button>
+        <button onclick="copyKakaoNotice()" class="underline font-bold hover:text-amber-100 text-[11px]"><i class="fa-solid fa-bullhorn mr-1"></i>공지복사</button>
         <button onclick="resetToOfficialReportData()" class="underline font-bold hover:text-amber-100 text-[11px]"><i class="fa-solid fa-rotate mr-1"></i>정산서동기화</button>
       </div>
     </div>
@@ -127,7 +127,7 @@
           </div>
         </div>
 
-        <!-- NEW: First-Screen Direct Member Registration Card (신규 회원 직접 등록/가입) -->
+        <!-- First-Screen Direct Member Registration Card -->
         <div class="bg-gradient-to-r from-blue-50 to-indigo-50/70 border border-blue-200/80 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-base shadow-sm">
@@ -155,17 +155,7 @@
             </button>
           </div>
           <div id="home-next-event-container">
-            <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-blue-700">2026-12-19 18:30</span>
-                <span class="text-[11px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded-full">참석 3명</span>
-              </div>
-              <div class="text-sm font-extrabold text-slate-900 mt-1">2026년 가치연대 송년 정기모임</div>
-              <div class="text-xs text-slate-500 mt-1 flex items-center gap-1">
-                <i class="fa-solid fa-location-dot text-slate-400"></i>
-                <span>서귀포시 내 정산 후 공지</span>
-              </div>
-            </div>
+            <!-- Rendered by JS -->
           </div>
         </div>
 
@@ -288,7 +278,7 @@
 
   <!-- ================= MODALS ================= -->
 
-  <!-- 1. Member Direct Registration & Signup Modal (신규 가입 & 중복 확인) -->
+  <!-- 1. Member Direct Registration Modal -->
   <div id="registerModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
       <div class="px-5 py-4 bg-gradient-to-r from-[#1e3a8a] to-[#1e40af] text-white flex items-center justify-between">
@@ -301,7 +291,7 @@
 
       <form id="registerForm" onsubmit="handleDirectRegister(event)" class="p-5 space-y-3.5 text-xs">
         <div class="bg-blue-50 p-2.5 rounded-xl border border-blue-100 text-[11px] text-blue-800 leading-relaxed">
-          💡 성함과 전화번호를 입력해 주시면 이미 등록된 회원인지 확인 후 가입을 진행합니다.
+          💡 성함과 전화번호를 입력해 주시면 기존 등록 회원인지 확인 후 가입을 진행합니다.
         </div>
 
         <div>
@@ -320,8 +310,8 @@
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1">개인 보안 PIN 번호 (숫자 4자리) <span class="text-rose-500">*</span></label>
-          <input type="password" id="regPin" maxlength="4" required placeholder="추후 내 정보 수정 시 사용 (기본 0000)" class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 text-center tracking-widest text-sm font-bold" />
+          <label class="block font-bold text-slate-700 mb-1">개인 보안 PIN (숫자 4자리) <span class="text-rose-500">*</span></label>
+          <input type="password" id="regPin" maxlength="4" required placeholder="추후 정보 수정 시 사용 (기본 0000)" class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 text-center tracking-widest text-sm font-bold" />
         </div>
 
         <div class="flex gap-2 pt-2">
@@ -332,7 +322,7 @@
     </div>
   </div>
 
-  <!-- 2. Receipt Lightbox Modal (영수증 사진 확대 뷰어) -->
+  <!-- 2. Receipt Lightbox Modal -->
   <div id="receiptModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex flex-col items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
       <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
@@ -356,7 +346,7 @@
     </div>
   </div>
 
-  <!-- 3. Admin Ledger Modal (입출금 등록 및 영수증 촬영/업로드) -->
+  <!-- 3. Admin Ledger Modal -->
   <div id="ledgerModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
@@ -396,7 +386,6 @@
           <input type="text" id="ledgerDesc" placeholder="예: 스마트당행 입금, S-새마을 출금 등" class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500" />
         </div>
 
-        <!-- 영수증 사진 업로드 & 카메라 촬영 구역 -->
         <div class="p-3 bg-slate-50 rounded-xl border border-dashed border-slate-300 space-y-2">
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700 flex items-center gap-1.5">
@@ -459,18 +448,55 @@
     </div>
   </div>
 
-  <!-- ================= FIREBASE SDK & APPLICATION LOGIC ================= -->
+  <!-- ================= APPLICATION SCRIPT ================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { 
       getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc 
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { 
-      getAuth 
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    // 1. Firebase Configuration (Project: value)
-    onst firebaseConfig = {
+    // 1. 공식 정산서 16건 거래 내역 (총 잔액 1,600,000원)
+    const OFFICIAL_LEDGER = [
+      { id: 'off-1', date: '2026-12-07', type: 'income', title: '김주리(연회비)', desc: '스마트당행 (이명욱 계좌로 입금)', amount: 120000, receipt: null },
+      { id: 'off-2', date: '2025-10-04', type: 'expense', title: '성기영(서귀산과고 후원)', desc: 'S-새마을 출금', amount: 200000, receipt: null },
+      { id: 'off-3', date: '2025-09-23', type: 'income', title: '김성관', desc: 'CD이체', amount: 120000, receipt: null },
+      { id: 'off-4', date: '2025-09-20', type: 'income', title: '김종복(가치회비)', desc: '폰신한은행', amount: 120000, receipt: null },
+      { id: 'off-5', date: '2025-09-19', type: 'income', title: '강영아', desc: 'PC하나은행', amount: 120000, receipt: null },
+      { id: 'off-6', date: '2025-09-19', type: 'income', title: '이경희', desc: 'PC우리은행', amount: 120000, receipt: null },
+      { id: 'off-7', date: '2025-09-19', type: 'income', title: '양석진', desc: '폰국민은행', amount: 120000, receipt: null },
+      { id: 'off-8', date: '2025-09-19', type: 'income', title: '김정훈', desc: '폰제주은행', amount: 120000, receipt: null },
+      { id: 'off-9', date: '2025-09-19', type: 'income', title: '김일태', desc: '폰카카오', amount: 120000, receipt: null },
+      { id: 'off-10', date: '2025-09-19', type: 'income', title: '서윤식', desc: '폰국민은행', amount: 120000, receipt: null },
+      { id: 'off-11', date: '2025-09-19', type: 'income', title: '강형진', desc: '폰새마을', amount: 120000, receipt: null },
+      { id: 'off-12', date: '2025-08-08', type: 'income', title: '045-성기영', desc: 'CD새마을', amount: 120000, receipt: null },
+      { id: 'off-13', date: '2025-08-07', type: 'income', title: '드송김대유', desc: '폰새마을', amount: 120000, receipt: null },
+      { id: 'off-14', date: '2025-07-10', type: 'income', title: '김태헌', desc: '스마트당행', amount: 120000, receipt: null },
+      { id: 'off-15', date: '2025-07-09', type: 'income', title: '이천용(대명개발)', desc: '폰국민은행', amount: 120000, receipt: null },
+      { id: 'off-16', date: '2025-07-09', type: 'income', title: '김재홍', desc: '스마트당행', amount: 120000, receipt: null }
+    ];
+
+    // 2. 공식 16인 회원 명부
+    const OFFICIAL_MEMBERS = [
+      { id: 'mem-1', name: '이명욱', role: '총무', phone: '', paidDues: true, duesAmount: 120000, pin: '1234' },
+      { id: 'mem-2', name: '김주리', role: '전총무/회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { id: 'mem-3', name: '김성관', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { id: 'mem-4', name: '김종복', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { id: 'mem-5', name: '강영아', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { id: 'mem-6', name: '이경희', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { id: 'mem-7', name: '양석진', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { id: 'mem-8', name: '김정훈', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { id: 'mem-9', name: '김일태', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { id: 'mem-10', name: '서윤식', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { id: 'mem-11', name: '강형진', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { id: 'mem-12', name: '성기영', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { id: 'mem-13', name: '김대유', role: '드송/회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { id: 'mem-14', name: '김태헌', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { id: 'mem-15', name: '이천용', role: '대명개발/회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
+      { id: 'mem-16', name: '김재홍', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' }
+    ];
+
+    // Firebase Settings (👇 총무님의 실제 키가 있으시면 여기에 넣어주세요)
+   const firebaseConfig = {
   apiKey: "AIzaSyB9bd1C_S2WozAD_6Oz8fPOWUztu7jONdU",
   authDomain: "value-b3696.firebaseapp.com",
   databaseURL: "https://value-b3696-default-rtdb.firebaseio.com",
@@ -481,160 +507,96 @@
   measurementId: "G-PZ9M965204"
 };
 
-    let app, db, auth;
+    let app, db;
+    let isCloudOnline = false;
+
     try {
-      app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-      auth = getAuth(app);
+      if (firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("PLACEHOLDER")) {
+        app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        isCloudOnline = true;
+      }
     } catch(e) {
-      console.warn("Firebase fallback:", e);
+      console.warn("Cloud fallback to local storage:", e);
     }
 
     window.db = db;
-    window.auth = auth;
 
-    // Official Bank Report Initial Ledger (16 items, Total Balance: 1,600,000 KRW)
-    const OFFICIAL_LEDGER = [
-      { date: '2026-12-07', type: 'income', title: '김주리(연회비)', desc: '스마트당행 (이명욱 계좌로 입금)', amount: 120000, receipt: null },
-      { date: '2025-10-04', type: 'expense', title: '성기영(서귀산과고 후원)', desc: 'S-새마을 출금', amount: 200000, receipt: null },
-      { date: '2025-09-23', type: 'income', title: '김성관', desc: 'CD이체', amount: 120000, receipt: null },
-      { date: '2025-09-20', type: 'income', title: '김종복(가치회비)', desc: '폰신한은행', amount: 120000, receipt: null },
-      { date: '2025-09-19', type: 'income', title: '강영아', desc: 'PC하나은행', amount: 120000, receipt: null },
-      { date: '2025-09-19', type: 'income', title: '이경희', desc: 'PC우리은행', amount: 120000, receipt: null },
-      { date: '2025-09-19', type: 'income', title: '양석진', desc: '폰국민은행', amount: 120000, receipt: null },
-      { date: '2025-09-19', type: 'income', title: '김정훈', desc: '폰제주은행', amount: 120000, receipt: null },
-      { date: '2025-09-19', type: 'income', title: '김일태', desc: '폰카카오', amount: 120000, receipt: null },
-      { date: '2025-09-19', type: 'income', title: '서윤식', desc: '폰국민은행', amount: 120000, receipt: null },
-      { date: '2025-09-19', type: 'income', title: '강형진', desc: '폰새마을', amount: 120000, receipt: null },
-      { date: '2025-08-08', type: 'income', title: '045-성기영', desc: 'CD새마을', amount: 120000, receipt: null },
-      { date: '2025-08-07', type: 'income', title: '드송김대유', desc: '폰새마을', amount: 120000, receipt: null },
-      { date: '2025-07-10', type: 'income', title: '김태헌', desc: '스마트당행', amount: 120000, receipt: null },
-      { date: '2025-07-09', type: 'income', title: '이천용(대명개발)', desc: '폰국민은행', amount: 120000, receipt: null },
-      { date: '2025-07-09', type: 'income', title: '김재홍', desc: '스마트당행', amount: 120000, receipt: null }
-    ];
-
-    // Official 16 Members
-    const OFFICIAL_MEMBERS = [
-      { name: '이명욱', role: '총무', phone: '', paidDues: true, duesAmount: 120000, pin: '1234' },
-      { name: '김주리', role: '전총무/회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { name: '김성관', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { name: '김종복', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { name: '강영아', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { name: '이경희', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { name: '양석진', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { name: '김정훈', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { name: '김일태', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { name: '서윤식', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { name: '강형진', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { name: '성기영', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { name: '김대유', role: '드송/회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { name: '김태헌', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { name: '이천용', role: '대명개발/회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { name: '김재홍', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' }
-    ];
-
-    // State
+    // App State
     let isAdmin = false;
     let ledgerItems = [];
     let memberItems = [];
     let eventItems = [];
     let currentLedgerFilter = 'all';
 
-    // Compression Helper
-    window.compressImage = function(file, maxWidth = 1000, quality = 0.7) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = (event) => {
-          const img = new Image();
-          img.src = event.target.result;
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            let width = img.width;
-            let height = img.height;
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = reject;
-        };
-        reader.onerror = reject;
-      });
-    };
-
-    // Load Data
-    async function loadAllData() {
-      try {
-        if (!db) {
-          useLocalMockData();
-          return;
-        }
-
-        // 1. Members
-        const memSnap = await getDocs(collection(db, "members"));
-        if (memSnap.empty) {
-          for (let m of OFFICIAL_MEMBERS) {
-            await addDoc(collection(db, "members"), { ...m, createdAt: new Date().toISOString() });
-          }
-          memberItems = [...OFFICIAL_MEMBERS];
-        } else {
-          memberItems = memSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        }
-
-        // 2. Ledger
-        const ledSnap = await getDocs(collection(db, "ledger"));
-        if (ledSnap.empty) {
-          for (let l of OFFICIAL_LEDGER) {
-            await addDoc(collection(db, "ledger"), { ...l, createdAt: new Date().toISOString() });
-          }
-          ledgerItems = [...OFFICIAL_LEDGER];
-        } else {
-          ledgerItems = ledSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-          ledgerItems.sort((a,b) => new Date(b.date) - new Date(a.date));
-        }
-
-        // 3. Events
-        const eveSnap = await getDocs(collection(db, "events"));
-        if (eveSnap.empty) {
-          const defaultEvent = {
-            title: "2026년 가치연대 송년 정기모임",
-            date: "2026-12-19T18:30",
-            location: "서귀포시 내 정산 후 공지",
-            desc: "2026년 회계 결산 및 신년 계획 수립",
-            attendees: ["이명욱", "김주리", "성기영"]
-          };
-          await addDoc(collection(db, "events"), { ...defaultEvent, createdAt: new Date().toISOString() });
-          eventItems = [defaultEvent];
-        } else {
-          eventItems = eveSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-          eventItems.sort((a,b) => new Date(a.date) - new Date(b.date));
-        }
-
-      } catch (err) {
-        console.warn("DB fetch fallback:", err);
-        useLocalMockData();
-      }
-
-      renderAll();
+    // Local Storage Helpers (영구 보존 안전장치)
+    function saveToLocal() {
+      localStorage.setItem('gachi_ledger', JSON.stringify(ledgerItems));
+      localStorage.setItem('gachi_members', JSON.stringify(memberItems));
+      localStorage.setItem('gachi_events', JSON.stringify(eventItems));
     }
 
-    function useLocalMockData() {
-      memberItems = [...OFFICIAL_MEMBERS];
-      ledgerItems = [...OFFICIAL_LEDGER];
-      eventItems = [{
-        id: 'mock-1',
+    function loadFromLocal() {
+      const l = localStorage.getItem('gachi_ledger');
+      const m = localStorage.getItem('gachi_members');
+      const e = localStorage.getItem('gachi_events');
+
+      ledgerItems = l ? JSON.parse(l) : [...OFFICIAL_LEDGER];
+      memberItems = m ? JSON.parse(m) : [...OFFICIAL_MEMBERS];
+      eventItems = e ? JSON.parse(e) : [{
+        id: 'evt-1',
         title: "2026년 가치연대 송년 정기모임",
         date: "2026-12-19T18:30",
         location: "서귀포시 내 정산 후 공지",
         desc: "2026년 회계 결산 및 신년 계획 수립",
         attendees: ["이명욱", "김주리", "성기영"]
       }];
+
+      if (!l || !m) saveToLocal();
+    }
+
+    // Load Data
+    async function loadAllData() {
+      // 1. 기본적으로 로컬 백업에서 즉시 불러와 화면에 띄움 (절대 빈 화면 방지!)
+      loadFromLocal();
+      renderAll();
+
+      // 2. 클라우드 연결 가능 시 파이어베이스에서 최신 동기화
+      if (isCloudOnline && db) {
+        try {
+          const [memSnap, ledSnap, eveSnap] = await Promise.all([
+            getDocs(collection(db, "members")),
+            getDocs(collection(db, "ledger")),
+            getDocs(collection(db, "events"))
+          ]);
+
+          if (!memSnap.empty) {
+            memberItems = memSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+          } else {
+            for (let m of OFFICIAL_MEMBERS) {
+              await addDoc(collection(db, "members"), { ...m, createdAt: new Date().toISOString() });
+            }
+          }
+
+          if (!ledSnap.empty) {
+            ledgerItems = ledSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+            ledgerItems.sort((a,b) => new Date(b.date) - new Date(a.date));
+          } else {
+            for (let l of OFFICIAL_LEDGER) {
+              await addDoc(collection(db, "ledger"), { ...l, createdAt: new Date().toISOString() });
+            }
+          }
+
+          if (!eveSnap.empty) {
+            eventItems = eveSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+          }
+
+          saveToLocal();
+          renderAll();
+        } catch (err) {
+          console.warn("DB 연결 대기 중 (로컬 모드로 정상 표시됩니다):", err);
+        }
+      }
     }
 
     // Render Everything
@@ -646,7 +608,7 @@
       renderMembers();
     }
 
-    // 1. Home Summary Cards
+    // 1. Summary Cards
     function renderSummaryCards() {
       let income = 0;
       let expense = 0;
@@ -668,7 +630,6 @@
       const pct = totalCount > 0 ? ((paidCount / totalCount) * 100).toFixed(1) : 0;
       document.getElementById('home-dues-status-text').textContent = `${totalCount}명 중 ${paidCount}명 완납 (${pct}%)`;
 
-      // Next Event on Home
       const nextEvtContainer = document.getElementById('home-next-event-container');
       if (eventItems.length > 0) {
         const ev = eventItems[0];
@@ -734,7 +695,7 @@
       }).join('');
     }
 
-    // 3. Render Events Tab
+    // 3. Render Events
     window.renderEvents = function() {
       const list = document.getElementById('events-list');
       if (eventItems.length === 0) {
@@ -789,7 +750,7 @@
       }).join('');
     };
 
-    // 4. Render Ledger Tab
+    // 4. Render Ledger
     window.renderLedger = function() {
       const list = document.getElementById('ledger-list');
       let filtered = ledgerItems;
@@ -805,7 +766,7 @@
       list.innerHTML = filtered.map(item => {
         const isIncome = item.type === 'income';
         const amtStr = (isIncome ? '+' : '-') + Number(item.amount).toLocaleString() + '원';
-        const amtColor = isIncome ? 'text-blue-600' : 'text-rose-600';
+        const amtColor = isIncome ? 'text-blue-600 font-extrabold' : 'text-rose-600 font-extrabold';
         const iconBg = isIncome ? 'bg-blue-50 text-blue-600' : 'bg-rose-50 text-rose-600';
         const icon = isIncome ? 'fa-arrow-down' : 'fa-arrow-up';
 
@@ -841,7 +802,7 @@
       }).join('');
     };
 
-    // 5. Render Members Tab
+    // 5. Render Members
     window.renderMembers = function() {
       const list = document.getElementById('members-list');
       const search = document.getElementById('memberSearchInput').value.trim().toLowerCase();
@@ -910,7 +871,7 @@
       renderLedger();
     };
 
-    // Tab Switching
+    // Tab Switch
     window.switchTab = function(tab) {
       ['home', 'events', 'ledger', 'members'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.add('hidden');
@@ -962,7 +923,7 @@
       renderAll();
     }
 
-    // ================= NEW: DIRECT MEMBER REGISTRATION & DUPLICATE CHECK =================
+    // Direct Member Registration
     window.openRegisterModal = function() {
       document.getElementById('registerForm').reset();
       document.getElementById('registerModal').classList.remove('hidden');
@@ -983,34 +944,27 @@
       if (!phone) return alert("전화번호를 입력해 주세요.");
       if (!pin || pin.length !== 4) return alert("보안 PIN 번호 4자리를 정확히 입력해 주세요.");
 
-      // 전화번호 숫자만 추출 비교 (예: 01012345678)
       const cleanPhone = (p) => (p || '').replace(/[^0-9]/g, '');
       const inputCleanPhone = cleanPhone(phone);
 
-      // 🔍 기존 회원 중복 검사 (이름 또는 전화번호 일치 여부)
       const duplicateByName = memberItems.find(m => m.name && m.name.trim() === name);
       const duplicateByPhone = inputCleanPhone ? memberItems.find(m => m.phone && cleanPhone(m.phone) === inputCleanPhone) : null;
-
       const existingMember = duplicateByName || duplicateByPhone;
 
       if (existingMember) {
-        // [중복 회원인 경우]
-        const reason = duplicateByName 
-          ? `동일한 성함("${name}")` 
-          : `동일한 전화번호("${phone}")`;
-
+        const reason = duplicateByName ? `동일한 성함("${name}")` : `동일한 전화번호("${phone}")`;
         alert(
           `⚠️ 이미 등록되어 있는 회원입니다!\n\n` +
           `• 등록 회원명: ${existingMember.name}\n` +
           `• 소속/직함: ${existingMember.role || '회원'}\n` +
           `• 안내 사유: 명부에 ${reason}을 가진 회원이 이미 존재합니다.\n\n` +
-          `연락처 등 정보 수정을 원하시면 총무에게 문의하시거나 회원명부에서 확인해 주세요.`
+          `회원명부 탭에서 등록 상태를 확인하실 수 있습니다.`
         );
         return;
       }
 
-      // [신규 회원인 경우] 새로 데이터베이스에 등록 진행
       const newMember = {
+        id: 'mem-' + Date.now(),
         name,
         phone,
         role,
@@ -1020,23 +974,52 @@
         createdAt: new Date().toISOString()
       };
 
-      try {
-        if (db) {
-          await addDoc(collection(db, "members"), newMember);
-        } else {
-          memberItems.push({ id: 'mem-' + Date.now(), ...newMember });
+      if (isCloudOnline && db) {
+        try {
+          const docRef = await addDoc(collection(db, "members"), newMember);
+          newMember.id = docRef.id;
+        } catch(err) {
+          console.warn("Cloud save failed, local save used");
         }
-
-        alert(`🎉 ${name}님, 가치연대 회원가입이 완료되었습니다!\n환영합니다. 회원명부 탭에서 등록된 정보를 확인하실 수 있습니다.`);
-        closeRegisterModal();
-        await loadAllData();
-        switchTab('members'); // 가입 완료 후 회원명부 탭으로 이동하여 본인 확인
-      } catch (err) {
-        alert("회원가입 처리 중 오류가 발생했습니다: " + err.message);
       }
+
+      memberItems.push(newMember);
+      saveToLocal();
+      closeRegisterModal();
+      renderAll();
+
+      alert(`🎉 ${name}님, 가치연대 회원가입이 완료되었습니다!\n회원명부 탭으로 이동합니다.`);
+      switchTab('members');
     };
 
-    // ================= 영수증 처리 (LIGHTBOX & COMPRESSION) =================
+    // Lightbox & Compression
+    window.compressImage = function(file, maxWidth = 1000, quality = 0.7) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+          const img = new Image();
+          img.src = event.target.result;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+        };
+        reader.onerror = reject;
+      });
+    };
+
     window.openReceiptModal = function(id, title, imgBase64) {
       if (!imgBase64) return alert("등록된 영수증 이미지가 없습니다.");
       document.getElementById('receiptModalTitle').textContent = `영수증 증빙: ${title}`;
@@ -1069,7 +1052,7 @@
         document.getElementById('receiptPreviewImg').src = compressedBase64;
         document.getElementById('receiptPreviewContainer').classList.remove('hidden');
       } catch (err) {
-        alert("사진을 불러오는 중 오류가 발생했습니다: " + err.message);
+        alert("사진을 불러오는 중 오류 발생: " + err.message);
       }
     };
 
@@ -1080,7 +1063,7 @@
       document.getElementById('receiptPreviewContainer').classList.add('hidden');
     };
 
-    // ================= CRUD ACTIONS =================
+    // Ledger CRUD
     window.openLedgerModal = function(editItem = null) {
       if (!isAdmin) return alert("총무 권한이 필요합니다.");
       document.getElementById('ledgerForm').reset();
@@ -1138,24 +1121,25 @@
 
       const data = { type, date, amount, title, desc, receipt, updatedAt: new Date().toISOString() };
 
-      if (db) {
-        if (id) {
+      if (id) {
+        const idx = ledgerItems.findIndex(i => i.id === id);
+        if (idx !== -1) ledgerItems[idx] = { ...ledgerItems[idx], ...data };
+        if (isCloudOnline && db && !id.startsWith('off-') && !id.startsWith('loc-')) {
           await updateDoc(doc(db, "ledger", id), data);
-        } else {
-          await addDoc(collection(db, "ledger"), { ...data, createdAt: new Date().toISOString() });
         }
       } else {
-        if (id) {
-          const idx = ledgerItems.findIndex(i => i.id === id);
-          if (idx !== -1) ledgerItems[idx] = { id, ...data };
-        } else {
-          ledgerItems.unshift({ id: 'local-' + Date.now(), ...data });
+        const newItem = { id: 'loc-' + Date.now(), ...data };
+        if (isCloudOnline && db) {
+          const docRef = await addDoc(collection(db, "ledger"), { ...data, createdAt: new Date().toISOString() });
+          newItem.id = docRef.id;
         }
+        ledgerItems.unshift(newItem);
       }
 
+      saveToLocal();
       closeLedgerModal();
-      await loadAllData();
-      alert("장부 내역 및 영수증이 성공적으로 저장되었습니다!");
+      renderAll();
+      alert("장부 내역 및 영수증이 안전하게 저장되었습니다!");
     };
 
     window.editLedger = function(id) {
@@ -1165,15 +1149,15 @@
 
     window.deleteLedger = async function(id) {
       if (!confirm("이 거래 내역을 삭제하시겠습니까?")) return;
-      if (db && id && !id.startsWith('local-')) {
+      ledgerItems = ledgerItems.filter(i => i.id !== id);
+      if (isCloudOnline && db && !id.startsWith('off-') && !id.startsWith('loc-')) {
         await deleteDoc(doc(db, "ledger", id));
-      } else {
-        ledgerItems = ledgerItems.filter(i => i.id !== id);
       }
-      await loadAllData();
+      saveToLocal();
+      renderAll();
     };
 
-    // Events RSVP & CRUD
+    // Event Actions
     window.voteAttendance = async function(eventId, willAttend) {
       const userName = prompt("본인 성함을 입력해 주세요:", "");
       if (!userName || !userName.trim()) return;
@@ -1188,14 +1172,14 @@
       } else {
         attendees = attendees.filter(n => n !== name);
       }
+      ev.attendees = attendees;
 
-      if (db && eventId && !eventId.startsWith('mock-')) {
+      if (isCloudOnline && db && !eventId.startsWith('evt-')) {
         await updateDoc(doc(db, "events", eventId), { attendees });
-      } else {
-        ev.attendees = attendees;
       }
 
-      await loadAllData();
+      saveToLocal();
+      renderAll();
       alert(willAttend ? `${name}님, 참석 투표가 완료되었습니다!` : `${name}님, 불참으로 처리되었습니다.`);
     };
 
@@ -1227,25 +1211,26 @@
       const date = document.getElementById('eventDate').value;
       const location = document.getElementById('eventLocation').value.trim();
       const desc = document.getElementById('eventDesc').value.trim();
-
       const payload = { title, date, location, desc, updatedAt: new Date().toISOString() };
 
-      if (db) {
-        if (id) {
+      if (id) {
+        const idx = eventItems.findIndex(i => i.id === id);
+        if (idx !== -1) eventItems[idx] = { ...eventItems[idx], ...payload };
+        if (isCloudOnline && db && !id.startsWith('evt-')) {
           await updateDoc(doc(db, "events", id), payload);
-        } else {
-          await addDoc(collection(db, "events"), { ...payload, attendees: [], createdAt: new Date().toISOString() });
         }
       } else {
-        if (id) {
-          const idx = eventItems.findIndex(i => i.id === id);
-          if (idx !== -1) eventItems[idx] = { ...eventItems[idx], ...payload };
-        } else {
-          eventItems.unshift({ id: 'mock-' + Date.now(), attendees: [], ...payload });
+        const newEvt = { id: 'evt-' + Date.now(), attendees: [], ...payload };
+        if (isCloudOnline && db) {
+          const docRef = await addDoc(collection(db, "events"), { ...payload, attendees: [], createdAt: new Date().toISOString() });
+          newEvt.id = docRef.id;
         }
+        eventItems.unshift(newEvt);
       }
+
+      saveToLocal();
       closeEventModal();
-      await loadAllData();
+      renderAll();
     };
 
     window.editEvent = function(id) {
@@ -1255,65 +1240,66 @@
 
     window.deleteEvent = async function(id) {
       if (!confirm("일정을 삭제하시겠습니까?")) return;
-      if (db && id && !id.startsWith('mock-')) {
+      eventItems = eventItems.filter(e => e.id !== id);
+      if (isCloudOnline && db && !id.startsWith('evt-')) {
         await deleteDoc(doc(db, "events", id));
-      } else {
-        eventItems = eventItems.filter(e => e.id !== id);
       }
-      await loadAllData();
+      saveToLocal();
+      renderAll();
     };
 
+    // Member Actions
     window.toggleMemberDues = async function(id) {
       const m = memberItems.find(x => x.id === id);
       if (!m) return;
-      const nextPaid = !m.paidDues;
-      if (db && id) {
-        await updateDoc(doc(db, "members", id), { paidDues: nextPaid });
-      } else {
-        m.paidDues = nextPaid;
+      m.paidDues = !m.paidDues;
+      if (isCloudOnline && db && !id.startsWith('mem-')) {
+        await updateDoc(doc(db, "members", id), { paidDues: m.paidDues });
       }
-      await loadAllData();
+      saveToLocal();
+      renderAll();
     };
 
     window.deleteMember = async function(id) {
       if (!confirm("회원을 삭제하시겠습니까?")) return;
-      if (db && id) {
+      memberItems = memberItems.filter(m => m.id !== id);
+      if (isCloudOnline && db && !id.startsWith('mem-')) {
         await deleteDoc(doc(db, "members", id));
-      } else {
-        memberItems = memberItems.filter(m => m.id !== id);
       }
-      await loadAllData();
+      saveToLocal();
+      renderAll();
     };
 
-    // Official Report Reset Button
+    // Official Report Reset Button (언제든 160만원 원본 장부로 즉시 복구)
     window.resetToOfficialReportData = async function() {
-      if (!isAdmin) return alert("총무 로그인 필요");
-      if (!confirm("⚠️ 주의: 공식 은행 정산서(수입 15건 180만원, 지출 1건 20만원, 잔액 160만원) 내역으로 전체 데이터베이스를 깔끔히 동기화 초기화하시겠습니까?")) return;
+      if (!confirm("공식 은행 정산서(수입 15건 180만원, 지출 1건 20만원, 잔액 160만원) 내역으로 전체 데이터를 원상 복구하시겠습니까?")) return;
 
-      if (!db) return alert("데이터베이스 연결 실패");
+      ledgerItems = [...OFFICIAL_LEDGER];
+      memberItems = [...OFFICIAL_MEMBERS];
+      saveToLocal();
 
-      try {
-        const [memSnap, ledSnap] = await Promise.all([
-          getDocs(collection(db, "members")),
-          getDocs(collection(db, "ledger"))
-        ]);
-
-        await Promise.all([
-          ...memSnap.docs.map(d => deleteDoc(doc(db, "members", d.id))),
-          ...ledSnap.docs.map(d => deleteDoc(doc(db, "ledger", d.id)))
-        ]);
-
-        const now = new Date().toISOString();
-        await Promise.all([
-          ...OFFICIAL_MEMBERS.map(m => addDoc(collection(db, "members"), { ...m, createdAt: now })),
-          ...OFFICIAL_LEDGER.map(l => addDoc(collection(db, "ledger"), { ...l, createdAt: now }))
-        ]);
-
-        alert("공식 정산서 데이터로 동기화 완료!");
-        await loadAllData();
-      } catch (e) {
-        alert("초기화 중 오류: " + e.message);
+      if (isCloudOnline && db) {
+        try {
+          const [mSnap, lSnap] = await Promise.all([
+            getDocs(collection(db, "members")),
+            getDocs(collection(db, "ledger"))
+          ]);
+          await Promise.all([
+            ...mSnap.docs.map(d => deleteDoc(doc(db, "members", d.id))),
+            ...lSnap.docs.map(d => deleteDoc(doc(db, "ledger", d.id)))
+          ]);
+          const now = new Date().toISOString();
+          await Promise.all([
+            ...OFFICIAL_MEMBERS.map(m => addDoc(collection(db, "members"), { ...m, createdAt: now })),
+            ...OFFICIAL_LEDGER.map(l => addDoc(collection(db, "ledger"), { ...l, createdAt: now }))
+          ]);
+        } catch(e) {
+          console.warn("Cloud reset failed, local reset succeeded:", e);
+        }
       }
+
+      renderAll();
+      alert("✅ 공식 정산서 원본 데이터(잔액 160만원)로 완벽히 복구되었습니다!");
     };
 
     // Kakao Notice Copy
@@ -1381,7 +1367,7 @@
       URL.revokeObjectURL(url);
     }
 
-    // PWA Install Event for Android
+    // PWA Install Prompt for Android
     let deferredPrompt;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -1399,7 +1385,7 @@
       }
     });
 
-    // Initial Start
+    // Start App
     window.addEventListener('DOMContentLoaded', () => {
       loadAllData();
     });
