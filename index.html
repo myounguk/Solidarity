@@ -839,7 +839,7 @@
       const yearPaidCount = memberItems.filter(m => isMemberPaidForYear(m, selectedDuesYear)).length;
       const yearUnpaidCount = memberItems.length - yearPaidCount;
       const yearSubtitle = document.getElementById('members-dues-subtitle');
-      if (yearSubtitle) yearSubtitle.textContent = `${selectedDuesYear}년 연회비(12만원) · ${yearPaidCount}명 완납 / ${yearUnpaidCount}명 미납`;
+      if (yearSubtitle) yearSubtitle.textContent = `${selectedDuesYear}년 연회비(12만원) · 완납 ${yearPaidCount}명 / 미납 ${yearUnpaidCount}명`;
 
       let filtered = memberItems;
       if (search) {
