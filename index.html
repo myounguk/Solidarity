@@ -699,7 +699,7 @@
             </div>
 
             <div class="pt-2 flex items-center justify-between gap-2">
-              <div class="flex gap-1.5">
+              <div class="flex gap-1.5 shrink-0">
                 <button onclick="voteAttendance('${ev.id}', true)" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-xl font-bold transition">
                   <i class="fa-solid fa-check mr-1"></i>참석 투표
                 </button>
@@ -708,7 +708,8 @@
                 </button>
               </div>
               ${isAdmin ? `
-                <div class="flex items-center gap-1">
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="shareEventKakao('${ev.id}')" class="bg-amber-300 hover:bg-amber-400 text-slate-900 text-[11px] px-2.5 py-1.5 rounded-xl font-bold flex items-center gap-1 transition active:scale-95 whitespace-nowrap"><i class="fa-solid fa-comment"></i>공유</button>
                   <button onclick="editEvent('${ev.id}')" class="text-slate-400 hover:text-blue-600 p-1.5 text-xs"><i class="fa-solid fa-pen"></i></button>
                   <button onclick="deleteEvent('${ev.id}')" class="text-slate-400 hover:text-rose-600 p-1.5 text-xs"><i class="fa-solid fa-trash"></i></button>
                 </div>
@@ -1216,6 +1217,59 @@
       }
       saveToLocal();
       renderAll();
+    };
+
+    // Share Event to KakaoTalk
+    window.shareEventKakao = async function(id) {
+      const ev = eventItems.find(e => e.id === id);
+      if (!ev) return;
+
+      const dateStr = ev.date ? ev.date.replace('T', ' ') : '일시 미정';
+      const attendees = ev.attendees || [];
+      const text = `[가치연대] ${ev.title}\n\n` +
+        `■ 일시: ${dateStr}\n` +
+        `■ 장소: ${ev.location || '미정'}\n` +
+        (ev.desc ? `■ 안내: ${ev.desc}\n` : '') +
+        `\n■ 참석자 (${attendees.length}명): ${attendees.length ? attendees.join(', ') : '아직 참석 투표가 없습니다.'}\n\n` +
+        `※ 참석 여부는 아래 링크에서 투표해 주세요.\n` +
+        window.location.href;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `[가치연대] ${ev.title}`, text });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) {
+          console.warn('일정 안내 복사 실패:', e);
+        }
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (err) {
+          fallbackCopy();
+        }
+      } else {
+        fallbackCopy();
+      }
+      alert("일정 안내가 복사되었습니다! 카카오톡에 붙여넣기 하세요.");
     };
 
     // Member Actions
