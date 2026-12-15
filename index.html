@@ -270,7 +270,7 @@
 
     <!-- Bottom Quick Account Notice Footer -->
     <footer class="mt-auto bg-slate-100 border-t border-slate-200/80 p-4 text-center text-xs text-slate-500 space-y-1">
-      <div class="font-bold text-slate-700">농협 352-0840-1753-23 (가치연대)</div>
+      <div class="font-bold text-slate-700" id="accountNotice">회비 입금 계좌는 총무에게 문의해 주세요</div>
       <div class="text-[11px] text-slate-400">회비 및 찬조금 입금 시 반드시 실명으로 입금 부탁드립니다.</div>
     </footer>
 
@@ -378,7 +378,7 @@
 
         <div>
           <label class="block font-bold text-slate-700 mb-1">항목 / 회원명</label>
-          <input type="text" id="ledgerTitle" placeholder="예: 김주리(연회비) 또는 성기영(서귀산과고 후원)" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500" />
+          <input type="text" id="ledgerTitle" placeholder="예: 홍길동(연회비) 또는 단체(찬조)" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500" />
         </div>
 
         <div>
@@ -455,45 +455,14 @@
       getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc 
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // 1. 공식 정산서 16건 거래 내역 (총 잔액 1,600,000원)
-    const OFFICIAL_LEDGER = [
-      { id: 'off-1', date: '2026-12-07', type: 'income', title: '김주리(연회비)', desc: '스마트당행 (이명욱 계좌로 입금)', amount: 120000, receipt: null },
-      { id: 'off-2', date: '2025-10-04', type: 'expense', title: '성기영(서귀산과고 후원)', desc: 'S-새마을 출금', amount: 200000, receipt: null },
-      { id: 'off-3', date: '2025-09-23', type: 'income', title: '김성관', desc: 'CD이체', amount: 120000, receipt: null },
-      { id: 'off-4', date: '2025-09-20', type: 'income', title: '김종복(가치회비)', desc: '폰신한은행', amount: 120000, receipt: null },
-      { id: 'off-5', date: '2025-09-19', type: 'income', title: '강영아', desc: 'PC하나은행', amount: 120000, receipt: null },
-      { id: 'off-6', date: '2025-09-19', type: 'income', title: '이경희', desc: 'PC우리은행', amount: 120000, receipt: null },
-      { id: 'off-7', date: '2025-09-19', type: 'income', title: '양석진', desc: '폰국민은행', amount: 120000, receipt: null },
-      { id: 'off-8', date: '2025-09-19', type: 'income', title: '김정훈', desc: '폰제주은행', amount: 120000, receipt: null },
-      { id: 'off-9', date: '2025-09-19', type: 'income', title: '김일태', desc: '폰카카오', amount: 120000, receipt: null },
-      { id: 'off-10', date: '2025-09-19', type: 'income', title: '서윤식', desc: '폰국민은행', amount: 120000, receipt: null },
-      { id: 'off-11', date: '2025-09-19', type: 'income', title: '강형진', desc: '폰새마을', amount: 120000, receipt: null },
-      { id: 'off-12', date: '2025-08-08', type: 'income', title: '045-성기영', desc: 'CD새마을', amount: 120000, receipt: null },
-      { id: 'off-13', date: '2025-08-07', type: 'income', title: '드송김대유', desc: '폰새마을', amount: 120000, receipt: null },
-      { id: 'off-14', date: '2025-07-10', type: 'income', title: '김태헌', desc: '스마트당행', amount: 120000, receipt: null },
-      { id: 'off-15', date: '2025-07-09', type: 'income', title: '이천용(대명개발)', desc: '폰국민은행', amount: 120000, receipt: null },
-      { id: 'off-16', date: '2025-07-09', type: 'income', title: '김재홍', desc: '스마트당행', amount: 120000, receipt: null }
-    ];
+    // 1. 회비·지출 장부
+    // 회비 입금 내역(입금자 실명·금액)은 공개 코드에 두지 않습니다. Firestore(ledger)에서 불러오며,
+    // 비어 있으면 장부는 안내 문구와 함께 빈 상태로 표시됩니다.
+    const OFFICIAL_LEDGER = [];
 
-    // 2. 공식 16인 회원 명부
-    const OFFICIAL_MEMBERS = [
-      { id: 'mem-1', name: '이명욱', role: '총무', phone: '', paidDues: true, duesAmount: 120000, pin: '1234' },
-      { id: 'mem-2', name: '김주리', role: '전총무/회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { id: 'mem-3', name: '김성관', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { id: 'mem-4', name: '김종복', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { id: 'mem-5', name: '강영아', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { id: 'mem-6', name: '이경희', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { id: 'mem-7', name: '양석진', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { id: 'mem-8', name: '김정훈', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { id: 'mem-9', name: '김일태', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { id: 'mem-10', name: '서윤식', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { id: 'mem-11', name: '강형진', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { id: 'mem-12', name: '성기영', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { id: 'mem-13', name: '김대유', role: '드송/회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { id: 'mem-14', name: '김태헌', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { id: 'mem-15', name: '이천용', role: '대명개발/회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' },
-      { id: 'mem-16', name: '김재홍', role: '회원', phone: '', paidDues: true, duesAmount: 120000, pin: '0000' }
-    ];
+    // 2. 회원 명부
+    // 회원 실명·전화번호·기본 PIN은 공개 코드에 두지 않습니다. Firestore(members)에서 불러옵니다.
+    const OFFICIAL_MEMBERS = [];
 
     // Firebase Settings (👇 총무님의 실제 키가 있으시면 여기에 넣어주세요)
    const firebaseConfig = {
@@ -549,7 +518,7 @@
         date: "2026-12-19T18:30",
         location: "서귀포시 내 정산 후 공지",
         desc: "2026년 회계 결산 및 신년 계획 수립",
-        attendees: ["이명욱", "김주리", "성기영"]
+        attendees: []
       }];
 
       if (!l || !m) saveToLocal();
@@ -817,7 +786,8 @@
       }
 
       if (filtered.length === 0) {
-        list.innerHTML = '<div class="text-xs text-slate-400 py-10 text-center bg-white rounded-2xl border border-slate-200">검색된 회원이 없습니다.</div>';
+        const noMemberData = memberItems.length === 0;
+        list.innerHTML = `<div class="text-xs text-slate-400 py-10 text-center bg-white rounded-2xl border border-slate-200">${noMemberData ? '등록된 회원이 없습니다.<br>아래 「회원 등록」으로 추가하거나, 이미 등록된 명부가 있으면 동기화 후 표시됩니다.' : '검색된 회원이 없습니다.'}</div>`;
         return;
       }
 
@@ -1270,8 +1240,12 @@
       renderAll();
     };
 
-    // Official Report Reset Button (언제든 160만원 원본 장부로 즉시 복구)
+    // Official Report Reset Button (백업 데이터가 코드에 있을 때만 동작)
     window.resetToOfficialReportData = async function() {
+      if (OFFICIAL_MEMBERS.length === 0 && OFFICIAL_LEDGER.length === 0) {
+        alert("공개 코드에서 공식 명부·장부 원본을 삭제해 이 복구 기능은 사용할 수 없습니다.\n필요하면 백업해 둔 원본 데이터로 복원해 주세요.");
+        return;
+      }
       if (!confirm("공식 은행 정산서(수입 15건 180만원, 지출 1건 20만원, 잔액 160만원) 내역으로 전체 데이터를 원상 복구하시겠습니까?")) return;
 
       ledgerItems = [...OFFICIAL_LEDGER];
@@ -1387,6 +1361,12 @@
 
     // Start App
     window.addEventListener('DOMContentLoaded', () => {
+      // 회비 계좌는 코드에 넣지 않습니다. 이 기기에서만 아래처럼 지정하면 화면에 표시됩니다.
+      //   localStorage.setItem('gachi_account_notice', '농협 000-0000-0000-00 (가치연대)')
+      const accountNotice = localStorage.getItem('gachi_account_notice');
+      const accountEl = document.getElementById('accountNotice');
+      if (accountNotice && accountEl) accountEl.textContent = accountNotice;
+
       loadAllData();
     });
 
