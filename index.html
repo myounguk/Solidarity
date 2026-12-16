@@ -446,6 +446,10 @@
           </div>
         </div>
         <div>
+          <label class="block font-bold text-slate-700 mb-1">주소 <span class="font-normal text-slate-400">(선택 · 카톡 공유 시 지도 링크로 연결)</span></label>
+          <input type="text" id="eventAddress" placeholder="예: 제주 서귀포시 중앙로 00" class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
           <label class="block font-bold text-slate-700 mb-1">상세 안내 내용</label>
           <textarea id="eventDesc" rows="3" placeholder="안건 및 준비물 등" class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
@@ -563,6 +567,21 @@
       if (!l || !m) saveToLocal();
     }
 
+    // 일정 정렬 도우미: 날짜·시간 오름차순 (가까운 일정이 위, 같은 날은 이른 시간부터)
+    function eventTime(ev) {
+      const t = ev && ev.date ? new Date(ev.date).getTime() : NaN;
+      return isNaN(t) ? Infinity : t;
+    }
+    function sortedEvents() {
+      return [...eventItems].sort((a, b) => eventTime(a) - eventTime(b));
+    }
+    function escapeHtml(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function kakaoMapUrl(address) {
+      return 'https://map.kakao.com/link/search/' + encodeURIComponent(address || '');
+    }
+
     // Load Data
     async function loadAllData() {
       // 1. 기본적으로 로컬 백업에서 즉시 불러와 화면에 띄움 (절대 빈 화면 방지!)
@@ -640,10 +659,13 @@
       document.getElementById('home-dues-status-text').textContent = `${duesYear}년: ${totalCount}명 중 ${paidCount}명 완납 (${pct}%)`;
 
       const nextEvtContainer = document.getElementById('home-next-event-container');
-      if (eventItems.length > 0) {
-        const ev = eventItems[0];
+      const nowMs = Date.now();
+      const upcoming = sortedEvents().filter(ev => eventTime(ev) >= nowMs);
+      if (upcoming.length > 0) {
+        const ev = upcoming[0];
         const formattedDate = ev.date ? ev.date.replace('T', ' ') : '일정 미정';
         const attendeesCount = ev.attendees ? ev.attendees.length : 0;
+        const evAddress = ev.address || '';
         nextEvtContainer.innerHTML = `
           <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-100 flex flex-col gap-1.5">
             <div class="flex items-center justify-between">
@@ -655,6 +677,10 @@
               <i class="fa-solid fa-location-dot text-slate-400"></i>
               <span>${ev.location || '장소 미정'}</span>
             </div>
+            ${evAddress ? `<div class="text-[11px] text-slate-400 flex items-center gap-1">
+              <i class="fa-solid fa-map-location-dot text-slate-300"></i>
+              <a href="${kakaoMapUrl(evAddress)}" target="_blank" rel="noopener" class="hover:underline">${escapeHtml(evAddress)}</a>
+            </div>` : ''}
           </div>
         `;
       } else {
@@ -712,10 +738,11 @@
         return;
       }
 
-      list.innerHTML = eventItems.map(ev => {
+      list.innerHTML = sortedEvents().map(ev => {
         const attendees = ev.attendees || [];
         const attendeesTags = attendees.map(name => `<span class="bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-bold">${name}</span>`).join(' ');
         const dateStr = ev.date ? ev.date.replace('T', ' ') : '';
+        const evAddress = ev.address || '';
 
         return `
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
@@ -728,6 +755,9 @@
               <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
                 <i class="fa-solid fa-location-dot text-slate-400"></i> ${ev.location}
               </p>
+              ${evAddress ? `<p class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
+                <i class="fa-solid fa-map-location-dot text-slate-300"></i> <a href="${kakaoMapUrl(evAddress)}" target="_blank" rel="noopener" class="hover:underline">${escapeHtml(evAddress)}</a>
+              </p>` : ''}
               ${ev.desc ? `<p class="text-xs text-slate-600 mt-2 bg-slate-50 p-2 rounded-xl">${ev.desc}</p>` : ''}
             </div>
 
@@ -1228,6 +1258,7 @@
         document.getElementById('eventTitle').value = editItem.title;
         document.getElementById('eventDate').value = editItem.date;
         document.getElementById('eventLocation').value = editItem.location;
+        document.getElementById('eventAddress').value = editItem.address || "";
         document.getElementById('eventDesc').value = editItem.desc || "";
       } else {
         document.getElementById('eventModalTitle').textContent = "행사 일정 등록";
@@ -1246,8 +1277,9 @@
       const title = document.getElementById('eventTitle').value.trim();
       const date = document.getElementById('eventDate').value;
       const location = document.getElementById('eventLocation').value.trim();
+      const address = document.getElementById('eventAddress').value.trim();
       const desc = document.getElementById('eventDesc').value.trim();
-      const payload = { title, date, location, desc, updatedAt: new Date().toISOString() };
+      const payload = { title, date, location, address, desc, updatedAt: new Date().toISOString() };
 
       if (id) {
         const idx = eventItems.findIndex(i => i.id === id);
@@ -1291,9 +1323,11 @@
 
       const dateStr = ev.date ? ev.date.replace('T', ' ') : '일시 미정';
       const attendees = ev.attendees || [];
+      const evAddress = (ev.address || '').trim();
       const text = `[가치연대] ${ev.title}\n\n` +
         `■ 일시: ${dateStr}\n` +
         `■ 장소: ${ev.location || '미정'}\n` +
+        (evAddress ? `■ 주소: ${evAddress}\n■ 지도: ${kakaoMapUrl(evAddress)}\n` : '') +
         (ev.desc ? `■ 안내: ${ev.desc}\n` : '') +
         `\n■ 참석자 (${attendees.length}명): ${attendees.length ? attendees.join(', ') : '아직 참석 투표가 없습니다.'}\n\n` +
         `※ 참석 여부는 아래 링크에서 투표해 주세요.\n` +
